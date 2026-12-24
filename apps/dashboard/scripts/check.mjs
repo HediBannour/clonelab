@@ -1,0 +1,212 @@
+// Opens the built site in a real browser, under its real security policy, and tries what people will do.
+// Run it after a build: pnpm check:site
+import { readFile, stat } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+import { EXAMPLES } from "@clonelab/core";
+import { openBrowser } from "@clonelab/core/node";
+
+const config = JSON.parse(await readFile(new URL("../../../clonelab.config.json", import.meta.url), "utf8"));
+const dist = fileURLToPath(new URL("../dist/", import.meta.url));
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8" };
+
+/** The part of Cloudflare Pages the site relies on: addresses without .html, 404.html, and the _headers file. */
+const rules = (await readFile(join(dist, "_headers"), "utf8")).split(/\n(?=\/)/).map((block) => {
+  const [address, ...lines] = block.trim().split("\n");
+  return { matches: new RegExp(`^${address.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace("*", ".*")}$`), headers: lines.map((line) => line.trim().split(/:\s*(.*)/s).slice(0, 2)) };
+});
+const isFile = (path) => stat(path).then((entry) => entry.isFile(), () => false);
+const server = createServer((request, response) => void (async () => {
+  const path = decodeURIComponent(new URL(request.url, "http://site.test").pathname);
+  const wanted = join(dist, normalize(path === "/" ? "/index.html" : extname(path) ? path : `${path}.html`));
+  const found = wanted.startsWith(dist) && (await isFile(wanted));
+  for (const { matches, headers } of rules) if (matches.test(path)) for (const [name, value] of headers) response.setHeader(name, value);
+  response.setHeader("content-type", TYPES[found ? extname(wanted) : ".html"] ?? "application/octet-stream");
+  response.writeHead(found ? 200 : 404).end(await readFile(found ? wanted : join(dist, "404.html")));
+})().catch(() => response.destroy()));
+await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+const opened = await openBrowser();
+if (!opened.browser) { console.error(`${opened.reason} ${opened.hint}`); process.exit(1); }
+const { browser } = opened;
+const failures = [];
+let checks = 0;
+const expect = (what, ok, detail = "") => { checks++; if (!ok) failures.push(`${what}${detail ? `: ${detail}` : ""}`); };
+
+/** Every page is opened in a new context. Any complaint of the browser is a failure. */
+async function visit(path, options, act) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], ...options });
+  // GitHub is not part of what is checked, and limits how often one address may ask.
+  await context.route("https://api.github.com/**", (route) => route.fulfill({ json: { stargazers_count: 1234 }, headers: { "access-control-allow-origin": "*" } }));
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  const name = `${path} at ${page.viewportSize().width}${options.reducedMotion ? ", less motion" : ""}`;
+  const complaints = [];
+  page.on("console", (message) => { if (["error", "warning"].includes(message.type())) complaints.push(message.text()); });
+  page.on("pageerror", (error) => complaints.push(error.message));
+  page.on("requestfailed", (request) => { if (request.failure()?.errorText !== "net::ERR_ABORTED") complaints.push(`${request.url()} ${request.failure()?.errorText}`); });
+  try {
+    await page.goto(base + path);
+    await act(page, name);
+    const { client, scroll } = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+    expect(`${name} fits its window`, scroll <= client, `${scroll} px wide`);
+  } catch (error) {
+    failures.push(`${name}: ${error.message.split("\n")[0]}`);
+  }
+  // The browser reports the 404 of a missing page itself. That one is expected.
+  const real = complaints.filter((text) => !(path === "/nothing-here" && text.includes("404")));
+  expect(`${name} is silent`, !real.length, [...new Set(real)].join(" | ").slice(0, 400));
+  await context.close();
+}
+
+const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+const small = { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true };
+const sitemap = await readFile(join(dist, "sitemap.xml"), "utf8");
+const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
+const examples = pages.filter((path) => path.startsWith("/x/"));
+const labs = pages.filter((path) => path.startsWith("/labs/"));
+const STACKS = ["CSS", "React", "Motion/React", "GSAP", "Vue", "Svelte", "Demo page", "Tokens"];
+const heading = async (page, name) => expect(`${name} has a title`, (await page.locator("h1").innerText()).length > 3);
+
+const jobs = [
+  () => visit("/", {}, async (page) => {
+    // The agent starts alone, then waits. Nothing is changed before somebody says yes.
+    const agent = page.frameLocator(".running iframe");
+    if (config.githubRepo) {
+      await page.getByRole("link", { name: "1,234 stars on GitHub" }).waitFor();
+      checks++;
+    }
+    await agent.locator(".gate button.main").waitFor();
+    expect("the agent asks before it changes something", (await agent.locator(".gate").first().innerText()).includes("edit_file"));
+    await agent.locator(".gate button.main").click();
+    await agent.getByText("Waiting for you").waitFor({ state: "detached" }).catch(() => undefined);
+    const kind = (name) => page.locator(".rail").getByRole("tab", { name: new RegExp(`^${name}`) });
+    await kind("Agent").focus();
+    await page.keyboard.press("ArrowDown");
+    expect("the arrows move between the kinds of software", (await kind("API").getAttribute("aria-selected")) === "true");
+    for (const [name, sign] of [["API", /checks hold/], ["Game", /Play/], ["Sound", /Six sounds/], ["Design system", /pairs of colours can be read/], ["All together", /What should the agent do/]]) {
+      await kind(name).click();
+      await page.frameLocator(".running iframe").getByText(sign).first().waitFor();
+      checks++;
+    }
+    await kind("Interface").click();
+
+    // Moves by itself once, then the figures of the reading must be close to the ones in the code: 420 and 30.
+    const reading = page.locator(".workbench .trace dd").nth(1);
+    await page.waitForFunction(() => /stiffness/.test(document.querySelectorAll(".workbench .trace dd")[1]?.textContent ?? ""));
+    const [, stiffness] = /stiffness (\d+)/.exec(await reading.innerText()) ?? [];
+    expect("the live reading is close to the code", Math.abs(stiffness / 420 - 1) < 0.1, await reading.innerText());
+
+    // The browser hands the text over a moment after the button says so.
+    const clipboard = async () => { await page.waitForTimeout(150); return page.evaluate(() => navigator.clipboard.readText()); };
+    const card = page.locator(".card").first();
+    for (const [stack, sign] of [["CSS", "<!doctype html>"], ["GSAP", 'from "gsap"'], ["Svelte", "<script>"], ["Tokens", "$value"]]) {
+      await page.locator(".filters").getByRole("button", { name: stack, exact: true }).click();
+      await card.locator("footer button").first().click();
+      await card.getByText("Copied").waitFor();
+      expect(`copies the ${stack} code`, (await clipboard()).includes(sign));
+      await card.getByText("Copied").waitFor({ state: "detached" });
+    }
+    await page.locator(".filters").getByRole("button", { name: "GSAP", exact: true }).click();
+    expect("says that GSAP has its own licence", (await page.locator(".filters p").innerText()).includes("GSAP itself is not") && (await page.locator(".filters p a").getAttribute("href")) === "https://gsap.com/community/standard-license/");
+    await page.locator(".filters").getByRole("button", { name: "Screenshot" }).click();
+    expect("filters the examples", (await page.locator(".card").count()) < examples.length);
+
+    if (config.libraryUrl) expect("names the library it belongs to, once", (await page.locator(`a[href^="${config.libraryUrl}"]`).count()) === 1);
+    const button = page.locator(".top").getByRole("button", { name: "Try MCP" });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    for (const name of ["Claude", "ChatGPT and Codex", "Cursor"]) {
+      await page.locator("dialog").getByRole("tab", { name, exact: true }).click();
+      expect(`the ${name} tab fits`, await page.locator("dialog[open]").evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth));
+    }
+    await page.keyboard.press("Escape");
+    expect("Escape closes the dialog and gives the focus back", await button.evaluate((element) => element === document.activeElement && !document.querySelector("dialog[open]")));
+  }),
+  () => visit("/", { reducedMotion: "reduce" }, async (page) => {
+    await page.waitForTimeout(1500);
+    expect("the agent does not start alone for people who asked for less motion", (await page.frameLocator(".running iframe").locator(".gate").count()) === 0);
+    await page.locator(".rail").getByRole("tab", { name: /^Interface/ }).click();
+    await page.getByText("asks for less motion").waitFor();
+    checks++;
+  }),
+  // The curve is shaped on the CSS version, whatever the stack, and follows in the code.
+  () => visit("/x/spring-drawer", {}, async (page) => {
+    await page.locator(".toolbar").getByRole("tab", { name: "GSAP", exact: true }).click();
+    await page.getByRole("button", { name: "Bezier", exact: true }).click();
+    await page.getByLabel("Duration, exact value").fill("777");
+    await page.locator(".code:visible mark").filter({ hasText: "0.777" }).first().waitFor();
+    checks++;
+    await page.getByRole("button", { name: "Copy the GSAP code with this curve" }).click();
+    await page.locator(".editor").getByText("Copied").waitFor();
+    await page.waitForTimeout(150);
+    expect("copies the code with the new curve", (await page.evaluate(() => navigator.clipboard.readText())).includes("const DURATION = 0.777;"));
+    const stage = page.frames().find((frame) => frame.url().includes("/frames/css/"));
+    expect("the stage follows the curve", (await stage?.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--duration"))) === "777ms");
+    await page.getByLabel("Moment of the movement").fill("200");
+    await stage?.waitForFunction(() => document.getAnimations().some((one) => one.playState === "paused" && one.currentTime === 200));
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save card" }).click()]);
+    const picture = await readFile(await download.path());
+    expect("saves a card of 1600 by 900", picture.readUInt32BE(16) === 1600 && picture.readUInt32BE(20) === 900, download.suggestedFilename());
+    await page.getByRole("button", { name: "Reset" }).click();
+    await page.locator(".code:visible mark").first().waitFor({ state: "detached" });
+    checks++;
+  }),
+  // Someone else's settings run in a frame without an origin. Only settings can start it.
+  () => visit("/", {}, async (page) => {
+    const spec = EXAMPLES[0].spec;
+    const said = await page.evaluate((settings) => new Promise((done) => {
+      const frame = Object.assign(document.createElement("iframe"), { src: "/community-frame", title: "test" });
+      frame.sandbox = "allow-scripts";
+      const heard = [];
+      addEventListener("message", (event) => {
+        if (event.source !== frame.contentWindow) return;
+        heard.push(event.data);
+        if (event.data === "ready") for (const message of [{ clonelab: { speed: 1 } }, { spec: "<script>" }, { spec: { ...settings, name: "</script>" } }, { spec: settings }]) frame.contentWindow.postMessage(message, "*");
+        if (event.data?.clonelab?.ready) done(heard.length);
+      });
+      document.body.append(frame);
+      setTimeout(() => done(0), 6000);
+    }), spec);
+    expect("a community frame starts from valid settings only", said === 2, String(said));
+  }),
+  ...[phone, small].map((options) => () => visit("/", options, heading)),
+  ...["/community", "/nothing-here"].map((path) => () => visit(path, phone, heading)),
+  ...examples.map((path) => () => visit(path, {}, async (page, name) => {
+    for (const stack of STACKS) {
+      await page.locator(".toolbar").getByRole("tab", { name: stack, exact: true }).click();
+      const text = page.frameLocator(".study iframe").locator("body");
+      await text.getByText(/\S/).first().waitFor({ state: "attached" });
+      expect(`${name} shows its ${stack} code`, (await page.locator(".code:visible").innerText()).length > 500);
+    }
+  })),
+  ...examples.map((path) => () => visit(path, small, heading)),
+  // The rebuilt software of each lab, in its page and on its own, on a screen and on a phone.
+  ...labs.flatMap((path) => [{}, small].map((options) => () => visit(path, options, async (page, name) => {
+    await heading(page, name);
+    await page.locator(".stand").scrollIntoViewIfNeeded();
+    await page.locator(".stand iframe").waitFor();
+    const frame = await (await page.locator(".stand iframe").elementHandle()).contentFrame();
+    await frame.waitForFunction(() => document.readyState === "complete" && document.body.innerText.trim().length > 40);
+    expect(`${name} runs without going over its frame`, await frame.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    expect(`${name} shows its score`, /\d+\/100/.test((await page.locator(".total").innerText()).replace(/\s/g, "")));
+  }))),
+  () => visit("/labs/product", {}, async (page) => {
+    const inside = page.frameLocator(".stand iframe");
+    await inside.locator("form.compose button[type=submit]").click();
+    await inside.locator(".gate button.main").click();
+    await inside.locator(".gate").waitFor({ state: "detached" });
+    expect("the agent changes the API after a yes", /create_/.test(await inside.locator("body").innerText()));
+  }),
+];
+// Three at a time: quick, and light enough for the frame-by-frame reading to stay exact.
+await jobs.shift()();
+await Promise.all(Array.from({ length: 3 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job(); }));
+await browser.close();
+server.close();
+
+for (const failure of failures) console.error(`Failed  ${failure}`);
+console.log(`${checks - failures.length} of ${checks} checks passed in ${opened.label}.`);
+process.exitCode = failures.length ? 1 : 0;

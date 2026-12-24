@@ -1,0 +1,26 @@
+node_modules/
+dist/
+dist-ssr/
+.clonelab/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+*.log
+*.tsbuildinfo
+*.tgz
+coverage/
+.DS_Store
+
+# Generated at build time
+apps/dashboard/src/generated/
+apps/dashboard/frames/
+apps/dashboard/public/frames/
+apps/dashboard/.ssr/
+apps/dashboard/.film/
+packages/cli/README.md
+packages/cli/LICENSE
+
+# Written by each `pnpm verify`
+STATUS.json

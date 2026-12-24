@@ -1,0 +1,50 @@
+{
+  "pill-navigation": {
+    "score": 98,
+    "code": "3092824f4184e0be"
+  },
+  "spring-drawer": {
+    "score": 99,
+    "code": "3e38810aee66b2e3"
+  },
+  "tilt-card": {
+    "score": 99,
+    "code": "9e532b870e04d520"
+  },
+  "tab-morph": {
+    "score": 93,
+    "code": "14b0a1fccd94b3de"
+  },
+  "citation-bar": {
+    "score": 99,
+    "code": "87ce2c5372502bf8"
+  },
+  "stagger-reveal": {
+    "score": 100,
+    "code": "4e03b9f9eebced68"
+  },
+  "command-palette": {
+    "score": 100,
+    "code": "91f68bcacb87e488"
+  },
+  "voice-glow": {
+    "score": 100,
+    "code": "a26be817838e8562"
+  },
+  "segmented-control": {
+    "score": 98,
+    "code": "63b4dbab282899a9"
+  },
+  "scroll-story": {
+    "score": 100,
+    "code": "d932f491fadd4091"
+  },
+  "mosaic-reveal": {
+    "score": 99,
+    "code": "db7003d89cefdddc"
+  },
+  "approval-gate": {
+    "score": 100,
+    "code": "c84743c33dc8d144"
+  }
+}

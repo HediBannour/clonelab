@@ -1,0 +1,40 @@
+{
+  "name": "@clonelab/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "generate": "node --no-warnings scripts/generate.mjs",
+    "dev": "node --no-warnings scripts/generate.mjs && vite",
+    "build": "node --no-warnings scripts/build.mjs",
+    "check": "node --no-warnings scripts/check.mjs",
+    "scores": "node --no-warnings scripts/scores.mjs",
+    "typecheck": "node --no-warnings scripts/generate.mjs && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@clonelab/core": "workspace:*",
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@fontsource/commit-mono": "^5.3.1",
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "playwright-core": "1.66.1",
+    "shiki": "^4.8.2",
+    "svelte": "^5.63.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6",
+    "vue": "^3.5.48"
+  }
+}

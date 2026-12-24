@@ -1,0 +1,34 @@
+{
+  "name": "clonelab-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CloneLab: a local clean-room studio that rebuilds interfaces, APIs, agents, games, sounds and design systems as original, MIT-licensed code.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.29.3",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @clonelab/dashboard dev",
+    "build": "pnpm -r --workspace-concurrency=3 run build",
+    "typecheck": "pnpm -r --parallel run typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "test": "pnpm --silent --filter @clonelab/dashboard generate && vitest run",
+    "check:site": "pnpm --filter @clonelab/dashboard check",
+    "audit:privacy": "node scripts/audit-privacy.mjs",
+    "check:config": "node --no-warnings scripts/check-config.mjs",
+    "check:release": "node --no-warnings scripts/check-config.mjs --release",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^16.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

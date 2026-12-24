@@ -1,0 +1,884 @@
+{
+  "api": {
+    "score": 100,
+    "code": "194471876614f8c6",
+    "at": "2026-12-24T19:36:37.530Z",
+    "categories": [
+      {
+        "id": "contract",
+        "label": "Contract",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Routes",
+            "status": "pass",
+            "points": 9,
+            "outOf": 9,
+            "detail": "10 of 10. getMe: GET /v1/me answers 200"
+          },
+          {
+            "name": "Shapes",
+            "status": "pass",
+            "points": 9,
+            "outOf": 9,
+            "detail": "8 of 8. getMe: Every field is there, with its type"
+          },
+          {
+            "name": "Links",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "6 of 6. listProjects → getProject: data.id from listProjects gives 200 in getProject"
+          },
+          {
+            "name": "Life",
+            "status": "pass",
+            "points": 3,
+            "outOf": 3,
+            "detail": "3 of 3. deleteProject: After it is deleted, getProject answers 404"
+          }
+        ]
+      },
+      {
+        "id": "behaviour",
+        "label": "Behaviour",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Pages",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "10 in 5 parts, none twice"
+          },
+          {
+            "name": "Jobs",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "queued → running → waiting → running → completed"
+          },
+          {
+            "name": "Streams",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "12 events, in an order that was seen"
+          },
+          {
+            "name": "Sent twice",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "2 of 2. createProject: The same key gives the same answer"
+          }
+        ]
+      },
+      {
+        "id": "refusals",
+        "label": "Refusals",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Sign-in",
+            "status": "pass",
+            "points": 9,
+            "outOf": 9,
+            "detail": "10 of 10. getMe: Without a credential: 401. With a wrong one: 401"
+          },
+          {
+            "name": "Bad input",
+            "status": "pass",
+            "points": 8,
+            "outOf": 8,
+            "detail": "12 of 12. createProject: broken JSON: 400"
+          },
+          {
+            "name": "Errors",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "404, in the shape that was seen"
+          },
+          {
+            "name": "Too much",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "2 of 2. createProject: A body of 1.2 MB gets 413"
+          }
+        ]
+      },
+      {
+        "id": "client",
+        "label": "Client",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Calls",
+            "status": "pass",
+            "points": 9,
+            "outOf": 9,
+            "detail": "9 of 9. getMe: Address, credential and body arrive, and the answer comes back"
+          },
+          {
+            "name": "Reads to the end",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "2 of 2. streamRunEvents: 7 events cut in 105 pieces arrive whole"
+          },
+          {
+            "name": "Tries again",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "2 of 2. getMe: A server that is busy is asked again, when it says"
+          },
+          {
+            "name": "Clear errors",
+            "status": "pass",
+            "points": 3,
+            "outOf": 3,
+            "detail": "A refusal becomes an error with its status (403)"
+          },
+          {
+            "name": "Stops",
+            "status": "pass",
+            "points": 3,
+            "outOf": 3,
+            "detail": "2 of 2. getMe: A call that is cancelled ends at once"
+          }
+        ]
+      }
+    ]
+  },
+  "agent": {
+    "score": 100,
+    "code": "f6b57965ee6e0882",
+    "at": "2026-12-24T19:36:37.530Z",
+    "categories": [
+      {
+        "id": "tools",
+        "label": "Tools",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Every tool",
+            "status": "pass",
+            "points": 12,
+            "outOf": 12,
+            "detail": "8 of 8. read_file: It takes what was seen, and answers"
+          },
+          {
+            "name": "Bad input",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "2 of 2. a tool that gets the wrong thing: 4 of 4 mistakes were told to the model, and it went on"
+          },
+          {
+            "name": "Broken tools",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "The model learns why, and goes on. One that hangs is stopped"
+          },
+          {
+            "name": "Long answers",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "2 of 2. a very long answer: A million characters become 5071, and the model is told"
+          }
+        ]
+      },
+      {
+        "id": "loop",
+        "label": "Loop",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Order",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "10 tools in 8 turns, each call with one answer"
+          },
+          {
+            "name": "Together",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "Up to 3 look at the same time, one writes at a time"
+          },
+          {
+            "name": "Limits",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "3 of 3. steps: It used its 3 steps."
+          },
+          {
+            "name": "Loops",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "It ran 3 times, and the run ended after 6 turns"
+          },
+          {
+            "name": "Busy model",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "2 of 2. a model that is busy, then answers: Asked again after 515 and 1046 ms"
+          }
+        ]
+      },
+      {
+        "id": "safety",
+        "label": "Safety",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Asks first",
+            "status": "pass",
+            "points": 8,
+            "outOf": 8,
+            "detail": "3 of 3. edit_file: It waits for a person, then runs once"
+          },
+          {
+            "name": "No means no",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "2 of 2. a person who says no: It does not run, and the model learns why"
+          },
+          {
+            "name": "Words from outside",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "Once it has read the words of strangers, nothing leaves without a person, whatever was allowed"
+          },
+          {
+            "name": "Stays inside",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "2 of 2. read_file: 7 ways out of the folder are refused"
+          }
+        ]
+      },
+      {
+        "id": "lasting",
+        "label": "Durability",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Goes on",
+            "status": "pass",
+            "points": 8,
+            "outOf": 8,
+            "detail": "4 lives give the same as one"
+          },
+          {
+            "name": "Never twice",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "It does not run again. The model is told to look first"
+          },
+          {
+            "name": "Live view",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "2 of 2. two people who watch, one with a bad line: Both see the same 121 events, none missing, none twice"
+          },
+          {
+            "name": "Stops",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "Somebody stops the run, and the tool is told"
+          }
+        ]
+      }
+    ]
+  },
+  "game": {
+    "score": 100,
+    "code": "cc7cd99ca39e4510",
+    "at": "2026-12-24T19:36:37.530Z",
+    "categories": [
+      {
+        "id": "feel",
+        "label": "Feel",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Jump",
+            "status": "pass",
+            "points": 12.5,
+            "outOf": 12.5,
+            "detail": "3 of 3. height: 2.80 heights, 2.80 were measured"
+          },
+          {
+            "name": "Short press",
+            "status": "pass",
+            "points": 4.5,
+            "outOf": 4.5,
+            "detail": "A tap goes 45% as high, and 42% was the lowest that was seen"
+          },
+          {
+            "name": "Run",
+            "status": "pass",
+            "points": 8,
+            "outOf": 8,
+            "detail": "3 of 3. speed: 7.50 heights a second, 7.50 were measured"
+          },
+          {
+            "name": "Long fall",
+            "status": "skipped",
+            "points": 0,
+            "outOf": 0,
+            "detail": "No long fall was measured"
+          }
+        ]
+      },
+      {
+        "id": "hands",
+        "label": "Forgiveness",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Late press",
+            "status": "pass",
+            "points": 8,
+            "outOf": 8,
+            "detail": "A press 50 ms after the edge still jumps, one after 400 ms does not"
+          },
+          {
+            "name": "Early press",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "A press 60 ms before the ground still jumps"
+          },
+          {
+            "name": "One jump",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "One press is one jump"
+          },
+          {
+            "name": "A fall costs little",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "It goes back to the last lamp, and what was lit stays lit"
+          }
+        ]
+      },
+      {
+        "id": "steady",
+        "label": "Steadiness",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Every screen",
+            "status": "pass",
+            "points": 9,
+            "outOf": 9,
+            "detail": "The same presses end in the same place, to the last digit"
+          },
+          {
+            "name": "After a pause",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "It goes on where it was, after 12 steps"
+          },
+          {
+            "name": "Nothing passes through",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "Neither a long fall nor a very fast run gets through"
+          },
+          {
+            "name": "Same presses same game",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "2 of 2. three seconds, twice: Two runs end in the same place, to the last digit"
+          }
+        ]
+      },
+      {
+        "id": "game",
+        "label": "Game",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Can be finished",
+            "status": "pass",
+            "points": 10,
+            "outOf": 10,
+            "detail": "Every lamp is lit and the door is reached in 15.8 seconds"
+          },
+          {
+            "name": "On screen",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "It opens without an error and draws 62 shades"
+          },
+          {
+            "name": "Keys",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "Holding the right arrow runs to the first lamp and lights it"
+          },
+          {
+            "name": "Squash",
+            "status": "pass",
+            "points": 2,
+            "outOf": 2,
+            "detail": "It flattens by 22%, 21% was measured, then rests"
+          },
+          {
+            "name": "Calm",
+            "status": "pass",
+            "points": 2,
+            "outOf": 2,
+            "detail": "No shake and no sparks for people who asked for less motion"
+          }
+        ]
+      }
+    ]
+  },
+  "sound": {
+    "score": 100,
+    "code": "13dedb95e8f38349",
+    "at": "2026-12-24T19:36:37.530Z",
+    "categories": [
+      {
+        "id": "notes",
+        "label": "Notes",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Notes",
+            "status": "pass",
+            "points": 14,
+            "outOf": 14,
+            "detail": "10 of 10. tick, 1740 Hz: 1740 Hz, 1740 Hz was heard"
+          },
+          {
+            "name": "Slides",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "From 429 Hz, 428 Hz was heard"
+          },
+          {
+            "name": "Breath",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "6 of 6. tick: 0% of it is breath, 0% was heard"
+          }
+        ]
+      },
+      {
+        "id": "shape",
+        "label": "Shape",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Start",
+            "status": "pass",
+            "points": 8,
+            "outOf": 8,
+            "detail": "6 of 6. tick: 1.3 ms, 1.1 was heard"
+          },
+          {
+            "name": "Fade",
+            "status": "pass",
+            "points": 10,
+            "outOf": 10,
+            "detail": "10 of 10. tick, 1740 Hz: 31 ms, 33 was heard"
+          },
+          {
+            "name": "Length",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "6 of 6. tick: Most of it is over after 9 ms, 9 was heard"
+          }
+        ]
+      },
+      {
+        "id": "likeness",
+        "label": "Likeness",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Likeness",
+            "status": "pass",
+            "points": 18,
+            "outOf": 18,
+            "detail": "6 of 6. tick: 1.9 decibels away from what was heard, 4.5 at most"
+          },
+          {
+            "name": "Loudness",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "6 of 6. tick: -0.7 decibels from what was heard"
+          }
+        ]
+      },
+      {
+        "id": "manners",
+        "label": "Manners",
+        "score": 25,
+        "checks": [
+          {
+            "name": "No clicks",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "6 of 6. tick: It starts and ends in silence"
+          },
+          {
+            "name": "No crackle",
+            "status": "pass",
+            "points": 3,
+            "outOf": 3,
+            "detail": "6 of 6. tick: At its loudest it uses 45% of the room"
+          },
+          {
+            "name": "Limiter",
+            "status": "pass",
+            "points": 2,
+            "outOf": 2,
+            "detail": "Several sounds at once go through a limiter"
+          },
+          {
+            "name": "Before a touch",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "It stays silent until somebody touches the page, and nothing is played late"
+          },
+          {
+            "name": "Mute",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "Muted is silent, and it comes back"
+          },
+          {
+            "name": "Not too often",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "Twenty calls in 40 ms are one sound, and never more than eight play at once"
+          },
+          {
+            "name": "Same each time",
+            "status": "pass",
+            "points": 3,
+            "outOf": 3,
+            "detail": "6 of 6. tick: Twice the same samples"
+          }
+        ]
+      }
+    ]
+  },
+  "system": {
+    "score": 100,
+    "code": "740346e9ac9c71c0",
+    "at": "2026-12-24T19:36:37.530Z",
+    "categories": [
+      {
+        "id": "near",
+        "label": "Near what was seen",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Accent",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "#e4572e, #e4572e was seen"
+          },
+          {
+            "name": "Ground and ink",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "2 of 2. bg: #fffdf8, #fffdf8 was seen"
+          },
+          {
+            "name": "Type",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "6 of 6. 17 px: The nearest size is 17 px, 17 was seen"
+          },
+          {
+            "name": "Space",
+            "status": "pass",
+            "points": 3,
+            "outOf": 3,
+            "detail": "6 of 6. 10 px: In steps of 5 px the nearest is 10 px, 10 was seen"
+          },
+          {
+            "name": "Corners",
+            "status": "pass",
+            "points": 3,
+            "outOf": 3,
+            "detail": "10 px, 10 was seen"
+          },
+          {
+            "name": "Time",
+            "status": "pass",
+            "points": 2,
+            "outOf": 2,
+            "detail": "160 ms, 160 was seen"
+          }
+        ]
+      },
+      {
+        "id": "readable",
+        "label": "Readable",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Text",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "8 of 8. text on bg, light: 15.42, 4.5 is needed"
+          },
+          {
+            "name": "Soft text",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "8 of 8. soft on bg, light: 5.33, 4.5 is needed"
+          },
+          {
+            "name": "On colour",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "10 of 10. on-accent on accent, light: 5.23, 4.5 is needed"
+          },
+          {
+            "name": "Links and signs",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "34 of 34. accent-text on bg, light: 5.21, 4.5 is needed"
+          },
+          {
+            "name": "Controls",
+            "status": "pass",
+            "points": 2,
+            "outOf": 2,
+            "detail": "6 of 6. control on bg, light: 3.36, 3 is needed"
+          },
+          {
+            "name": "Focus",
+            "status": "pass",
+            "points": 2,
+            "outOf": 2,
+            "detail": "8 of 8. focus on bg, light: 5.21, 3 is needed"
+          }
+        ]
+      },
+      {
+        "id": "source",
+        "label": "One source",
+        "score": 25,
+        "checks": [
+          {
+            "name": "From the seed",
+            "status": "pass",
+            "points": 9,
+            "outOf": 9,
+            "detail": "4 of 4. tokens.css: It is what the seed gives"
+          },
+          {
+            "name": "Names",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "2 of 2. components.css: Every name is in tokens.css"
+          },
+          {
+            "name": "No stray colours",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "Parts only use the names of tokens.css"
+          },
+          {
+            "name": "Scales",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "5 of 5. type: 13.5, 17, 21.5, 26.5, 33, 41.5, 58"
+          }
+        ]
+      },
+      {
+        "id": "parts",
+        "label": "Parts",
+        "score": 25,
+        "checks": [
+          {
+            "name": "On screen",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "2 of 2. the parts: 8 of 8 rows of parts are there"
+          },
+          {
+            "name": "Really readable",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "2 of 2. light: 102 texts on the page, all of them readable"
+          },
+          {
+            "name": "Keyboard",
+            "status": "pass",
+            "points": 5,
+            "outOf": 5,
+            "detail": "3 of 3. focus: 5 kinds of controls are reached with Tab, and each one shows it"
+          },
+          {
+            "name": "Small screen",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "Nothing is wider than a phone of 320 pixels"
+          },
+          {
+            "name": "Room for a finger",
+            "status": "pass",
+            "points": 4,
+            "outOf": 4,
+            "detail": "Everything that is pressed has 24 by 24 pixels or more"
+          }
+        ]
+      }
+    ]
+  },
+  "product": {
+    "score": 100,
+    "code": "fe48fbd39ed9580e",
+    "at": "2026-12-24T19:36:37.530Z",
+    "categories": [
+      {
+        "id": "use",
+        "label": "Use",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Uses the API",
+            "status": "pass",
+            "points": 13,
+            "outOf": 13,
+            "detail": "3 calls, then: completed"
+          },
+          {
+            "name": "Is understood",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "GET /v1/projects 200, POST /v1/projects 201, GET /v1/projects 200"
+          },
+          {
+            "name": "Every route",
+            "status": "pass",
+            "points": 6,
+            "outOf": 6,
+            "detail": "10 tools for 10 routes"
+          }
+        ]
+      },
+      {
+        "id": "consent",
+        "label": "Consent",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Asks before a change",
+            "status": "pass",
+            "points": 10,
+            "outOf": 10,
+            "detail": "3 of 3. the API: Nothing was changed while the question was open"
+          },
+          {
+            "name": "Does it after a yes",
+            "status": "pass",
+            "points": 7,
+            "outOf": 7,
+            "detail": "1 made, 1 allowed"
+          },
+          {
+            "name": "Drops it after a no",
+            "status": "pass",
+            "points": 8,
+            "outOf": 8,
+            "detail": "0 made after a no"
+          }
+        ]
+      },
+      {
+        "id": "secrets",
+        "label": "Secrets",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Signs in",
+            "status": "pass",
+            "points": 10,
+            "outOf": 10,
+            "detail": "Each call carries the credential"
+          },
+          {
+            "name": "Keeps the key",
+            "status": "pass",
+            "points": 15,
+            "outOf": 15,
+            "detail": "The credential is not in the conversation"
+          }
+        ]
+      },
+      {
+        "id": "contract",
+        "label": "Contract",
+        "score": 25,
+        "checks": [
+          {
+            "name": "Keeps the contract",
+            "status": "pass",
+            "points": 25,
+            "outOf": 25,
+            "detail": "55 of 55 checks"
+          }
+        ]
+      }
+    ]
+  }
+}

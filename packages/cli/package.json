@@ -1,0 +1,77 @@
+{
+  "name": "clonelab",
+  "version": "0.1.0",
+  "description": "Rebuild any software from the outside: interfaces, APIs, agents, games, sounds and design systems, as original MIT code. Local CLI and MCP server for Claude Code, Claude Desktop, Cursor and Codex.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://clonelab.sillageresearch.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HediBannour/clonelab.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/HediBannour/clonelab/issues",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "clean-room",
+    "reverse-engineering",
+    "har",
+    "openapi",
+    "agent-harness",
+    "game-feel",
+    "web-audio",
+    "animation",
+    "easing",
+    "motion",
+    "gsap",
+    "tailwindcss",
+    "react",
+    "design-tokens"
+  ],
+  "bin": {
+    "clonelab": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "tsdown && node ../../scripts/prepare-cli.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "jpeg-js": "0.4.4",
+    "node-html-parser": "^9.0.23",
+    "pngjs": "^7.0.0",
+    "postcss": "^8.5.35",
+    "smol-toml": "^1.9.1",
+    "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "playwright-core": "1.66.1"
+  },
+  "devDependencies": {
+    "@clonelab/core": "workspace:*",
+    "@clonelab/mcp": "workspace:*",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "tsdown": "^0.23.12"
+  }
+}

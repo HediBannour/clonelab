@@ -1,0 +1,17 @@
+name = "clonelab-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+send_metrics = false
+
+# New items wait for a maintainer. Set to "true" to show them at once.
+[vars]
+AUTO_APPROVE = "false"
+
+# Create the database with: npx wrangler d1 create clonelab
+# Then replace this placeholder with the id it prints. It is an identifier, not a secret.
+[[d1_databases]]
+binding = "DB"
+database_name = "clonelab"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

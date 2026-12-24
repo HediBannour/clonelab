@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Through node_modules, TypeScript treats these as external and refuses to write their declarations.
+    "paths": {
+      "@clonelab/core": ["../core/src/index.ts"],
+      "@clonelab/core/node": ["../core/src/node/index.ts"],
+      "@clonelab/mcp": ["../mcp/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

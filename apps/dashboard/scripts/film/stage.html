@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Film</title>
+<style>
+@font-face { font-family: Mona; src: url(/font/mona) format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; }
+@font-face { font-family: Commit; src: url(/font/commit) format("woff2"); }
+* { box-sizing: border-box; margin: 0; }
+html { background: #050505; color-scheme: dark; }
+body { position: relative; width: 1600px; height: 900px; overflow: hidden; color: #f5f5f7; font: 400 21px/1.5 Mona, sans-serif; }
+.said { position: absolute; left: 72px; top: 72px; width: 452px; height: 756px; display: flex; flex-direction: column; transition: opacity 420ms ease-out; }
+h1 { font-size: 47px; line-height: 1.08; font-weight: 560; font-stretch: 110%; letter-spacing: -0.032em; text-wrap: balance; }
+h1 span { display: block; opacity: 0; transition: opacity 380ms ease-out, color 380ms ease-out; }
+h1 span + span { margin-top: 20px; }
+h1 .on { opacity: 1; }
+h1 .past { color: #77777d; }
+.typed { min-height: 31px; margin-top: 40px; font: 19.5px/1.6 Commit, monospace; }
+.typed i { display: inline-block; width: 10px; height: 23px; margin-left: 2px; vertical-align: -4px; background: #f5f5f7; }
+.typed[data-ran] i { opacity: 0; }
+ul { list-style: none; padding: 0; margin-top: 18px; color: #a1a1a7; font-size: 19.5px; line-height: 1.42; }
+li { text-wrap: pretty; padding: 11px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); opacity: 0; transition: opacity 260ms ease-out; }
+li.on, .score.on { opacity: 1; }
+.score { margin-top: auto; display: flex; align-items: baseline; gap: 16px; color: #a1a1a7; font-size: 19.5px; opacity: 0; transition: opacity 380ms ease-out; }
+.score b { color: #f5f5f7; font-size: 47px; line-height: 1; font-weight: 560; font-stretch: 110%; letter-spacing: -0.03em; }
+.window { position: absolute; left: 588px; top: 72px; width: 940px; height: 756px; overflow: hidden; border-radius: 18px; background: #0b0b0d; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.window.full { left: 0; top: 0; width: 1600px; height: 900px; border-radius: 0; box-shadow: none; transition: all 760ms cubic-bezier(0.3, 0, 0.1, 1); }
+.window > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+pre { padding: 30px 34px; overflow: hidden; color: #8e8e93; font: 16px/1.62 Commit, monospace; white-space: pre; }
+.raw { opacity: 0; transition: opacity 300ms ease-out; }
+.raw.on { opacity: 1; }
+iframe { clip-path: inset(0 100% 0 0); background: #050505; }
+iframe.on { clip-path: inset(0 0 0 0); transition: clip-path 720ms cubic-bezier(0.45, 0, 0.15, 1); }
+.edge { pointer-events: none; width: 2px !important; background: #f5f5f7; opacity: 0; }
+.edge.on { left: 100%; opacity: 1; transition: left 720ms cubic-bezier(0.45, 0, 0.15, 1); }
+.hand { position: absolute; pointer-events: none; left: 0; top: 0; z-index: 9; width: 30px; height: 30px; opacity: 0; transition: opacity 200ms; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55)); }
+.hand.on { opacity: 1; }
+.big { position: absolute; left: 118px; top: 150px; font-size: 108px; line-height: 1.02; letter-spacing: -0.04em; font-stretch: 114%; white-space: nowrap; }
+.big span + span { margin-top: 0; }
+.name { position: absolute; left: 122px; top: 72px; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 600; font-stretch: 112%; letter-spacing: -0.02em; }
+.trace { position: absolute; inset: 0; }
+.trace path.fit { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.trace path.fit.on { stroke-dashoffset: 0; transition: stroke-dashoffset 900ms cubic-bezier(0.4, 0, 0.2, 1); }
+.foot { position: absolute; left: 122px; bottom: 62px; right: 122px; display: flex; justify-content: space-between; align-items: baseline; color: #a1a1a7; font-size: 21px; opacity: 0; transition: opacity 500ms; }
+.foot.on { opacity: 1; }
+.foot b { color: #f5f5f7; font-weight: 500; font-size: 27px; }
+[hidden] { display: none !important; }
+</style>
+<body>
+<section class="scene" hidden>
+  <div class="said"><h1><span id="show"></span><span id="get"></span></h1><p class="typed"><span></span><i></i></p><ul></ul><p class="score"><b></b><span></span></p></div>
+  <div class="window"><div class="raw"></div><iframe title="What was written"></iframe><div class="edge"></div></div>
+</section>
+<section class="card" hidden>
+  <p class="name"><svg width="34" height="34" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 17.5C8.5 17.5 8 4.5 18.5 4.5"/><circle cx="3.5" cy="17.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="4.5" r="1.6" fill="currentColor" stroke="none"/></svg>CloneLab</p>
+  <h1 class="big"></h1>
+  <svg class="trace" viewBox="0 0 1600 900" fill="none"></svg>
+  <p class="foot"><b></b><span></span></p>
+</section>
+<svg class="hand" viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.2 2.9 6.5 3-1.3-2.9-6.4h6.1z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>
+</body>
+</html>
