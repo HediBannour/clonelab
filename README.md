@@ -6,7 +6,7 @@ Show your agent a page, a recording of the network, a conversation with another 
 
 ![Four things are shown to CloneLab, and four programs come out: a game, a backend, an agent and a design system.](docs/media/clonelab.gif)
 
-Every product in this picture is invented, and everything on the screen is real output. The [whole film](docs/media/clonelab.mp4) lasts a minute. You can use the same six programs [on the site](https://clonelab.pages.dev).
+Every product in this picture is invented, and everything on the screen is real output. The [whole film](docs/media/clonelab.mp4) lasts a minute. You can use the same six programs [on the site](https://clonelab.sillageresearch.com).
 
 ```bash
 npx clonelab-agents demo all     # see it work: no network, no key, nothing to install
@@ -41,8 +41,8 @@ npx clonelab-agents analyze jump.mp4 --as game
 
 | | | |
 | --- | --- | --- |
-| [![The backend of an API, tried route by route](docs/media/api.png)](https://clonelab.pages.dev/labs/api) | [![An agent that waits for an answer before it changes a file](docs/media/agent.png)](https://clonelab.pages.dev/labs/agent) | [![A small character jumps over the roofs of a town at night](docs/media/game.png)](https://clonelab.pages.dev/labs/game) |
-| [![Six sounds, drawn as scores](docs/media/sound.png)](https://clonelab.pages.dev/labs/sound) | [![One screen, half in the light theme and half in the dark one](docs/media/system.png)](https://clonelab.pages.dev/labs/system) | [![An agent asks before it calls the API](docs/media/product.png)](https://clonelab.pages.dev/labs/product) |
+| [![The backend of an API, tried route by route](docs/media/api.png)](https://clonelab.sillageresearch.com/labs/api) | [![An agent that waits for an answer before it changes a file](docs/media/agent.png)](https://clonelab.sillageresearch.com/labs/agent) | [![A small character jumps over the roofs of a town at night](docs/media/game.png)](https://clonelab.sillageresearch.com/labs/game) |
+| [![Six sounds, drawn as scores](docs/media/sound.png)](https://clonelab.sillageresearch.com/labs/sound) | [![One screen, half in the light theme and half in the dark one](docs/media/system.png)](https://clonelab.sillageresearch.com/labs/system) | [![An agent asks before it calls the API](docs/media/product.png)](https://clonelab.sillageresearch.com/labs/product) |
 
 ## It says how it knows
 

@@ -1,10 +1,10 @@
 {
   "name": "clonelab-agents",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Rebuild any software from the outside: interfaces, APIs, agents, games, sounds and design systems, as original MIT code. Local CLI and MCP server for Claude Code, Claude Desktop, Cursor and Codex.",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://clonelab.pages.dev",
+  "homepage": "https://clonelab.sillageresearch.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/HediBannour/clonelab.git",
@@ -31,7 +31,8 @@
     "design-tokens"
   ],
   "bin": {
-    "clonelab": "dist/cli.js"
+    "clonelab": "dist/cli.js",
+    "clonelab-agents": "dist/cli.js"
   },
   "exports": {
     ".": {

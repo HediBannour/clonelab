@@ -8,7 +8,7 @@ send_metrics = false
 [vars]
 AUTO_APPROVE = "false"
 # The site at siteUrl (clonelab.config.json) may always read the gallery. These may too, with a space between them.
-ALSO_READABLE_FROM = "https://clonelab.sillageresearch.com"
+ALSO_READABLE_FROM = "https://clonelab.pages.dev"
 
 # Create the database with: npx wrangler d1 create clonelab
 # Then put the id it prints here, in place of this one. It is an identifier, not a secret.

@@ -1,8 +1,8 @@
 {
-  "siteUrl": "https://clonelab.pages.dev",
+  "siteUrl": "https://clonelab.sillageresearch.com",
   "githubRepo": "HediBannour/clonelab",
   "npmPackageName": "clonelab-agents",
-  "apiBaseUrl": "https://clonelab-api.hedibannour5.workers.dev",
+  "apiBaseUrl": "https://api.clonelab.sillageresearch.com",
   "catalogUrl": "",
   "libraryUrl": ""
 }

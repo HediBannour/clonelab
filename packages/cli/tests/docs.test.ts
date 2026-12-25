@@ -28,6 +28,11 @@ it("every command to copy uses the name that is on npm", async () => {
   expect([...new Set(names)]).toEqual([npmPackageName]);
 });
 
+it("the command has its short name and the name of the package", async () => {
+  const { bin } = JSON.parse(await text("packages/cli/package.json")) as { bin: Record<string, string> };
+  expect(bin).toEqual({ clonelab: "dist/cli.js", [npmPackageName]: "dist/cli.js" });
+});
+
 it("the README names every command, tool and format, and no other", async () => {
   const readme = await text("README.md");
   const help = (await work.clonelab(["--help"])).out;
