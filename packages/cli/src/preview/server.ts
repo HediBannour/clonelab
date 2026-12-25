@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cardSvg, type ComponentSpec, curveOfSpec, PATTERNS, renderReport, type Target, TARGET_INFO, TARGETS, generateCode, tuneCode, tuneOf, tuneSchema, tuneSpec, type Tune, withRemote } from "@clonelab/core";
 import { lastVerify, openAnalysis } from "@clonelab/core/node";
+import { COMMAND } from "../meta.ts";
 import { type Answer, BadRequest, FRAME_POLICY, listen, type Preview } from "./listen.ts";
 import { PAGE, SCRIPT, STYLE } from "./page.ts";
 
@@ -66,6 +67,7 @@ export async function startPreview(root: string, id: string, port = 0): Promise<
     return json({
       title,
       id: analysis.id,
+      command: COMMAND,
       notice: analysis.notice,
       version,
       score: verified?.score ?? null,

@@ -75,7 +75,7 @@ function describe({ id, folder, analysis, spec, files, picture }: Outcome, full:
 }
 
 /** What a study found, and what to do with it. */
-async function describeStudy({ id, folder, files, facts, lab, study }: StudyOutcome, full: boolean): Promise<string> {
+async function describeStudy({ id, folder, files, facts, lab, study }: StudyOutcome, full: boolean, npmPackageName: string): Promise<string> {
   const evidence = await readLedger(folder);
   const report = full ? await readFile(join(folder, "report.md"), "utf8").catch(() => null) : null;
   return forAgent([
@@ -89,7 +89,7 @@ async function describeStudy({ id, folder, files, facts, lab, study }: StudyOutc
     "", "## Next",
     `- clonelab_verify with id "${id}": run it and get a list of changes.`,
     `- clonelab_evidence with id "${id}": what is certain, and what is not.`,
-    ...(lab.page ? [`- To show it to the person: npx clonelab preview ${id} --open`] : []),
+    ...(lab.page ? [`- To show it to the person: npx ${npmPackageName} preview ${id} --open`] : []),
   ].join("\n"));
 }
 
@@ -226,7 +226,7 @@ export function createServer({ version, config, env = process.env, root }: Serve
     const { kind } = kindOf(path, true);
     if (kind === "url") return failure("This is an address, and not a file.", as === "system" ? 'Call clonelab_analyze_url first, then this tool with the id you get as path and as: "system".' : "Call clonelab_analyze_url.");
     if (!as && kind !== "lab") return failure(`This is ${kind === "image" ? "a picture" : "a recording"}.`, `Call clonelab_analyze_${kind} for an interface${kind === "video" ? ', or add as: "game" or as: "sound"' : ', or add as: "system" for its design system'}.`);
-    return { content: [text(await describeStudy(await studyAny(path, store(), { ...(as && { as }), ...(host && { host }) }), how === "full"))] };
+    return { content: [text(await describeStudy(await studyAny(path, store(), { ...(as && { as }), ...(host && { host }) }), how === "full", config.npmPackageName))] };
   }));
 
   server.registerTool("clonelab_evidence", {
@@ -313,7 +313,7 @@ export function createServer({ version, config, env = process.env, root }: Serve
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
   }, ({ id, against }) => guard(async () => {
     if (findExample(id) && !against) return { content: [text(describeVerify(await verifyExample(id), ""))] };
-    if (against && !allowPrivate) return failure("Trying a contract creates and deletes things on that server, so only the person can start it.", `Ask them to run: npx clonelab verify ${id} --against ${against}. Or to set CLONELAB_ALLOW_PRIVATE=1 for this server.`);
+    if (against && !allowPrivate) return failure("Trying a contract creates and deletes things on that server, so only the person can start it.", `Ask them to run: npx ${config.npmPackageName} verify ${id} --against ${against}. Or to set CLONELAB_ALLOW_PRIVATE=1 for this server.`);
     // The credential of the person's own server comes from their environment, so an agent never sees it.
     const options: VerifyOptions = { ...(against && { against: new URL(against) }), ...(against && env.CLONELAB_TOKEN && { token: env.CLONELAB_TOKEN }) };
     const { result, folder } = await verifyAny(store(), id, options);

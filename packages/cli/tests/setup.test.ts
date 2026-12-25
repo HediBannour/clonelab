@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AGENT_IDS, entryFor, type Machine, planAgent } from "../src/setup/agents.ts";
 import { editJson, editToml, replaceFile } from "../src/setup/files.ts";
 
-const entry = { command: "npx", args: ["-y", "clonelab", "mcp"] };
+const entry = { command: "npx", args: ["-y", "clonelab-agents", "mcp"] };
 const changed = (edit: ReturnType<typeof editJson>) => {
   if (edit.state !== "change") throw new Error(`Expected a change, got ${edit.state}`);
   return edit.next;
@@ -51,7 +51,7 @@ describe("TOML settings", () => {
     const after = '\n# [mcp_servers.github]\n# command = "gh-mcp"\n\n\n[profiles.fast]\nmodel = "b"\n';
     const updated = changed(editToml(own + after, "clonelab", entry));
     expect(parse(updated)).toMatchObject({ mcp_servers: { clonelab: { ...entry, enabled: false, tool_timeout_sec: 300, env: { CLONELAB_ALLOW_PRIVATE: "1" } } } });
-    expect(updated).toBe('[mcp_servers.clonelab]\n# slow computer\ncommand = "npx" # mine\nargs = ["-y", "clonelab", "mcp"]\nenabled = false\ntool_timeout_sec = 300\n\n[mcp_servers.clonelab.env]\nCLONELAB_ALLOW_PRIVATE = "1"\n' + after);
+    expect(updated).toBe('[mcp_servers.clonelab]\n# slow computer\ncommand = "npx" # mine\nargs = ["-y", "clonelab-agents", "mcp"]\nenabled = false\ntool_timeout_sec = 300\n\n[mcp_servers.clonelab.env]\nCLONELAB_ALLOW_PRIVATE = "1"\n' + after);
     expect(changed(editToml(`model = "a"\n\n${own}${after}`, "clonelab", null))).toBe(`model = "a"\n${after}`);
     // Windows line ends stay as they are.
     expect(changed(editToml('model = "a"\r\n', "clonelab", entry))).toMatch(/^model = "a"\r\n\r\n\[mcp_servers\.clonelab\]\r\n/);
@@ -88,8 +88,8 @@ describe("agents", () => {
   const machine = (platform: NodeJS.Platform, home: string, env: NodeJS.ProcessEnv = {}): Machine => ({ platform, home, env: { PATH: "", ...env } });
 
   it("starts npx the way each system needs", () => {
-    expect(entryFor({ kind: "npx", packageName: "clonelab" }, "linux")).toEqual(entry);
-    expect(entryFor({ kind: "npx", packageName: "clonelab" }, "win32")).toEqual({ command: "cmd", args: ["/c", "npx", "-y", "clonelab", "mcp"] });
+    expect(entryFor({ kind: "npx", packageName: "clonelab-agents" }, "linux")).toEqual(entry);
+    expect(entryFor({ kind: "npx", packageName: "clonelab-agents" }, "win32")).toEqual({ command: "cmd", args: ["/c", "npx", "-y", "clonelab-agents", "mcp"] });
     expect(entryFor({ kind: "local", node: "/bin/node", script: "/x/cli.js" }, "darwin")).toEqual({ command: "/bin/node", args: ["/x/cli.js", "mcp"] });
   });
 
@@ -109,7 +109,7 @@ describe("agents", () => {
   it("finds nothing on an empty computer, and offers a command when claude is missing", async () => {
     const plans = await Promise.all(AGENT_IDS.map((agent) => planAgent(agent, entry, machine("linux", join(dir, "nobody")))));
     expect(plans.map((plan) => plan.found)).toEqual([false, false, false, false]);
-    expect(plans[0]).toMatchObject({ state: "blocked", preview: "claude mcp add --scope user --transport stdio clonelab -- npx -y clonelab mcp" });
+    expect(plans[0]).toMatchObject({ state: "blocked", preview: "claude mcp add --scope user --transport stdio clonelab -- npx -y clonelab-agents mcp" });
   });
 
   describe.skipIf(process.platform === "win32")("Claude Code", () => {

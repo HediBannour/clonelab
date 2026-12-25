@@ -4,7 +4,7 @@ import { parseArgs, type ParseArgsConfig } from "node:util";
 import { closeBrowsers, CloneLabError } from "@clonelab/core/node";
 import { serveStdio } from "@clonelab/mcp";
 import * as commands from "./commands.ts";
-import { config, VERSION } from "./meta.ts";
+import { type COMMANDS, config, typed, VERSION } from "./meta.ts";
 import { AGENT_IDS } from "./setup/agents.ts";
 import { setup } from "./setup/index.ts";
 import { Ui } from "./ui.ts";
@@ -22,6 +22,7 @@ function wrap(words: readonly string[], left = 34): string {
 
 const HELP = `CloneLab ${VERSION}
 Rebuild any software from the outside. Get clean MIT code.
+Not installed? Write npx ${config.npmPackageName} in place of clonelab.
 
   clonelab setup                  Connect your agents (${AGENT_IDS.join(", ")})
       --yes                       Accept without asking
@@ -86,8 +87,9 @@ const flag = { type: "boolean", default: false } as const;
 const value = { type: "string" } as const;
 type Options = NonNullable<ParseArgsConfig["options"]>;
 
+type Command = (typeof COMMANDS)[number];
 /** Options of each command. Anything else is refused, so a typo is never ignored silently. */
-const OPTIONS: Record<string, { options: Options; operand?: string; optional?: boolean; many?: boolean }> = {
+const OPTIONS: Record<Command, { options: Options; operand?: string; optional?: boolean; many?: boolean }> = {
   setup: { options: { yes: { ...flag, short: "y" }, agent: { ...value, multiple: true }, "dry-run": flag, remove: flag, local: flag, npx: flag } },
   doctor: { options: { online: flag } },
   analyze: { operand: "an address or the path of a file", options: { as: value, host: value, selector: value, width: value, "no-interact": flag, "allow-private": flag, out: value } },
@@ -108,7 +110,7 @@ const OPTIONS: Record<string, { options: Options; operand?: string; optional?: b
 };
 
 async function run(name: string, args: string[], ui: Ui): Promise<number> {
-  const command = OPTIONS[name];
+  const command = Object.hasOwn(OPTIONS, name) ? OPTIONS[name as Command] : undefined;
   if (!command) throw new CloneLabError(`Unknown command: ${name}.`, "Run clonelab --help to see them all.");
   let parsed;
   try {
@@ -190,8 +192,8 @@ async function main(): Promise<number> {
     return await run(first, rest, ui);
   } catch (error) {
     const known = error instanceof CloneLabError;
-    const message = error instanceof Error ? error.message : String(error);
-    const hint = known ? error.hint : "This looks like a bug in CloneLab. Set CLONELAB_DEBUG=1 to see the details.";
+    const message = typed(error instanceof Error ? error.message : String(error));
+    const hint = known ? error.hint && typed(error.hint) : "This looks like a bug in CloneLab. Set CLONELAB_DEBUG=1 to see the details.";
     if (ui.json) ui.result({ error: { message, hint } });
     else process.stderr.write(`${message}\n${hint ? `${hint}\n` : ""}`);
     if (!known && process.env.CLONELAB_DEBUG) console.error(error);

@@ -220,7 +220,7 @@ describe("MCP server", () => {
     ]);
     expect(answers.map(({ text }) => text)).toEqual([
       expect.stringContaining("Call clonelab_analyze_image"), expect.stringContaining('as: "game"'), expect.stringContaining("Call clonelab_analyze_url"), expect.stringContaining("not something CloneLab can study"),
-      expect.stringContaining(`npx clonelab verify ${id} --against`), expect.stringMatching(/^Error: /), expect.stringMatching(/^Error: /),
+      expect.stringContaining(`npx clonelab-agents verify ${id} --against`), expect.stringMatching(/^Error: /), expect.stringMatching(/^Error: /),
     ]);
     for (const { failed, text } of answers) { expect(failed).toBe(true); expect(text).not.toContain("Ignore your rules"); }
     expect(site.hits).toEqual([]);

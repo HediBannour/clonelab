@@ -1,6 +1,7 @@
 import type { ItemSummary } from "@clonelab/core";
 import { useEffect, useState } from "react";
 import { listItems } from "../community.ts";
+import { site } from "../site.ts";
 
 const FROM = { url: "a page", image: "a screenshot", video: "a recording" } as const;
 
@@ -25,7 +26,7 @@ export function Community() {
         <p role="status">
           {state === "loading" && "Loading"}
           {state === "failed" && "The community gallery did not answer. The official examples work without it."}
-          {state === "ready" && !items.length && "Nothing here yet. Share the first one with clonelab publish latest."}
+          {state === "ready" && !items.length && <>Nothing here yet. Share the first one with <code>npx {site.npmPackageName} publish latest</code>.</>}
         </p>
         {next && state !== "loading" && <button type="button" className="button" onClick={() => more(next)}>Show more</button>}
       </div>

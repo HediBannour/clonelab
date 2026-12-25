@@ -23,7 +23,7 @@ export function CopyButton({ text, children, label, className = "button", icon =
     timer.current = setTimeout(() => setState("idle"), 1800);
   };
   return (
-    <button type="button" className={className} onClick={() => void copy()} aria-label={state === "idle" ? label : undefined}>
+    <button type="button" className={className} data-state={state} onClick={() => void copy()} aria-label={state === "idle" ? label : undefined}>
       {icon && (state === "done" ? <DoneIcon /> : <CopyIcon />)}
       <span aria-live="polite">{state === "idle" ? children : state === "done" ? "Copied" : "Could not copy"}</span>
     </button>

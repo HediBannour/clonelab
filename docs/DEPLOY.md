@@ -26,14 +26,16 @@ CloneLab and the library at `libraryUrl` are two repositories and two projects. 
 ## The command, on npm
 
 ```bash
-npm view clonelab            # "404" means the name is free
-pnpm --filter clonelab build
+npm view clonelab-agents     # "404" means the name is free
+pnpm --filter clonelab-agents build
 cd packages/cli
 npm publish --dry-run        # shows the exact files
 npm publish
 ```
 
-If the name is taken, use a scoped one, such as `@account/clonelab`, in both `clonelab.config.json` and `packages/cli/package.json`. Everything else follows.
+npm asks for two-factor authentication before it takes a package. It also refuses a name that only differs from an existing one by its dashes: that is why the package is `clonelab-agents`, and the command `clonelab`.
+
+To use another name, change it in `clonelab.config.json` and in `packages/cli/package.json`. The site, `setup` and the messages follow. The README and `AGENTS.md` are written by hand, and a test compares them with the configuration.
 
 ## The gallery, optional
 

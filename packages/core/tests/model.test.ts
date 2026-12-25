@@ -160,7 +160,7 @@ describe("text", () => {
 
 describe("config", () => {
   it("has working defaults and lets the environment win", () => {
-    expect(resolveConfig(null)).toEqual({ siteUrl: "https://clonelab.pages.dev", githubRepo: "", npmPackageName: "clonelab", apiBaseUrl: "", catalogUrl: "", libraryUrl: "" });
+    expect(resolveConfig(null)).toEqual({ siteUrl: "https://clonelab.pages.dev", githubRepo: "", npmPackageName: "clonelab-agents", apiBaseUrl: "", catalogUrl: "", libraryUrl: "" });
     expect(resolveConfig({ siteUrl: "https://a.test/" }, { CLONELAB_SITE_URL: "https://b.test/", CLONELAB_GITHUB_REPO: "" })).toMatchObject({ siteUrl: "https://b.test", githubRepo: "" });
     expect(() => resolveConfig({ githubRepo: "https://github.com/a/b" })).toThrow("account/name");
     for (const name of ["siteUrl", "apiBaseUrl", "catalogUrl", "libraryUrl"]) expect(() => resolveConfig({ [name]: "javascript:alert(1)" })).toThrow();

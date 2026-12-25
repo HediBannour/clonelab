@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import { readLedger, lastScore, openAny, readCode, studyCard } from "@clonelab/core/node";
 import type { Ledger, VerifyResult } from "@clonelab/core";
+import { COMMAND } from "../meta.ts";
 import { type Answer, FRAME_POLICY, listen, type Preview } from "./listen.ts";
 import { SCRIPT, STUDY_PAGE, STYLE } from "./study-page.ts";
 
 /** What the page gets. It holds words of a file from outside, so the page only ever writes them as text. */
 export interface StudyData {
-  id: string; title: string; about: string; facts: string[]; notice: string; start: string; version: string; page: string | null;
+  id: string; command: string; title: string; about: string; facts: string[]; notice: string; start: string; version: string; page: string | null;
   result: VerifyResult | null;
   ledger: Ledger | null; intact: boolean;
   files: { path: string; text: string }[];
@@ -38,7 +39,7 @@ export async function startStudyPreview(root: string, id: string, port = 0): Pro
     const version = createHash("sha256").update(JSON.stringify([files, result, evidence?.ledger.verifiedAt])).digest("hex").slice(0, 16);
     if (path === "/version") return { type: "text/plain", body: version };
     const data: StudyData = {
-      id: study.id, title: lab.title, about: study.source.label, facts: lab.facts(study.spec), notice: study.notice, start: lab.start, version, page: lab.page,
+      id: study.id, command: COMMAND, title: lab.title, about: study.source.label, facts: lab.facts(study.spec), notice: study.notice, start: lab.start, version, page: lab.page,
       result, ledger: evidence?.ledger ?? null, intact: evidence?.intact ?? true,
       // A page of 80,000 characters is there to be opened, not to be read.
       files: Object.entries(files).map(([name, text]) => ({ path: name, text: text.length > 60_000 ? `${text.slice(0, 60_000)}\n\nThe rest is in the file.` : text })),

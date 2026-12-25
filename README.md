@@ -9,9 +9,11 @@ Show your agent a page, a recording of the network, a conversation with another 
 Every product in this picture is invented, and everything on the screen is real output. The [whole film](docs/media/clonelab.mp4) lasts a minute. You can use the same six programs [on the site](https://clonelab.pages.dev).
 
 ```bash
-npx clonelab demo all     # see it work: no network, no key, nothing to install
-npx clonelab setup        # connect Claude Code, Claude Desktop, Cursor and Codex
+npx clonelab-agents demo all     # see it work: no network, no key, nothing to install
+npx clonelab-agents setup        # connect Claude Code, Claude Desktop, Cursor and Codex
 ```
+
+The package is called `clonelab-agents`. If you install it with `npm install -g clonelab-agents`, the command is `clonelab`.
 
 Then ask your agent, in your own words:
 
@@ -31,10 +33,10 @@ Then ask your agent, in your own words:
 One command takes all of them. It recognises what you give it:
 
 ```bash
-npx clonelab analyze https://example.com
-npx clonelab analyze product.har
-npx clonelab analyze conversation.jsonl
-npx clonelab analyze jump.mp4 --as game
+npx clonelab-agents analyze https://example.com
+npx clonelab-agents analyze product.har
+npx clonelab-agents analyze conversation.jsonl
+npx clonelab-agents analyze jump.mp4 --as game
 ```
 
 | | | |
@@ -61,7 +63,7 @@ A study keeps its evidence, sentence by sentence. This is a part of `evidence.md
 ## Put it together
 
 ```bash
-npx clonelab blueprint --name "My product"
+npx clonelab-agents blueprint --name "My product"
 ```
 
 It takes the studies you made and writes one folder that starts with `npm start`, with nothing to install. The routes of the API become tools of the agent, and the agent asks a person before it changes anything. `BLUEPRINT.md` says what is connected, what is left for you, in which order to build, and what nobody knows yet.
@@ -99,21 +101,21 @@ The GSAP licence allows commercial use at no cost. It does not allow GSAP inside
 ## Commands
 
 ```bash
-npx clonelab setup                       # connect your agents (--dry-run, --remove)
-npx clonelab doctor                      # check Node.js, browser and ffmpeg
-npx clonelab demo [ui|api|agent|game|sound|system|all]
-npx clonelab analyze <address or file>   # study anything
-npx clonelab evidence latest             # what is certain, and what is not
-npx clonelab verify latest               # run it, score it, say what to change
-npx clonelab preview latest              # use it next to its score and its evidence
-npx clonelab blueprint                   # put your studies in one product
-npx clonelab match latest                # is there an open-source component like it?
-npx clonelab generate latest --target vue
-npx clonelab card latest                 # a picture to share, drawn from the numbers
-npx clonelab publish latest              # optional, anonymised, asks first
+npx clonelab-agents setup                       # connect your agents (--dry-run, --remove)
+npx clonelab-agents doctor                      # check Node.js, browser and ffmpeg
+npx clonelab-agents demo [ui|api|agent|game|sound|system|all]
+npx clonelab-agents analyze <address or file>   # study anything
+npx clonelab-agents evidence latest             # what is certain, and what is not
+npx clonelab-agents verify latest               # run it, score it, say what to change
+npx clonelab-agents preview latest              # use it next to its score and its evidence
+npx clonelab-agents blueprint                   # put your studies in one product
+npx clonelab-agents match latest                # is there an open-source component like it?
+npx clonelab-agents generate latest --target vue
+npx clonelab-agents card latest                 # a picture to share, drawn from the numbers
+npx clonelab-agents publish latest              # optional, anonymised, asks first
 ```
 
-`npx clonelab --help` lists every option. Every command takes `--json`. `verify --min 90` makes it fail in CI.
+`npx clonelab-agents --help` lists every option. Every command takes `--json`. `verify --min 90` makes it fail in CI.
 
 Everything is kept in `.clonelab`, in your project:
 
@@ -132,25 +134,25 @@ Everything is kept in `.clonelab`, in your project:
 - **Chrome, Edge or Chromium** for the full reading of a page, and for most of `verify`. Without one, CloneLab reads the HTML and CSS only and says so.
 - **ffmpeg** for videos, and for sounds that are not WAV.
 
-`npx clonelab doctor` tells you what is there and what is missing. Nothing is installed behind your back.
+`npx clonelab-agents doctor` tells you what is there and what is missing. Nothing is installed behind your back.
 
 ## Connect an agent by hand
 
-`setup` shows every change before it makes it, keeps a dated copy of each file, and `--remove` takes it back. To do it yourself, any MCP client that can start a local program works. The command is `npx`, the arguments are `-y clonelab mcp`.
+`setup` shows every change before it makes it, keeps a dated copy of each file, and `--remove` takes it back. To do it yourself, any MCP client that can start a local program works. The command is `npx`, the arguments are `-y clonelab-agents mcp`.
 
 ```bash
-claude mcp add --scope user clonelab -- npx -y clonelab mcp
+claude mcp add --scope user clonelab -- npx -y clonelab-agents mcp
 ```
 
 ```json
-{ "mcpServers": { "clonelab": { "command": "npx", "args": ["-y", "clonelab", "mcp"] } } }
+{ "mcpServers": { "clonelab": { "command": "npx", "args": ["-y", "clonelab-agents", "mcp"] } } }
 ```
 
 ```toml
 # ~/.codex/config.toml
 [mcp_servers.clonelab]
 command = "npx"
-args = ["-y", "clonelab", "mcp"]
+args = ["-y", "clonelab-agents", "mcp"]
 ```
 
 On Windows the command is `cmd` and the arguments start with `/c npx`. Chat websites cannot start a program on your computer, so ChatGPT in a browser cannot use CloneLab. ChatGPT for desktop reads the Codex settings.
@@ -186,13 +188,13 @@ pnpm dev        # the site, on http://localhost:4321
 pnpm verify     # types, lint, tests, build, browser check, privacy audit
 ```
 
-To try the command line from the source: `pnpm --filter clonelab build`, then `node packages/cli/dist/cli.js --help`.
+To try the command line from the source: `pnpm --filter clonelab-agents build`, then `node packages/cli/dist/cli.js --help`.
 
 | Folder | What it is |
 | --- | --- |
 | `packages/core` | The labs: reading, evidence, specification, generators, judges |
 | `packages/core/kits` | The small programs that studies are made of: backend, harness, game, sounds, design system |
-| `packages/cli` | The `clonelab` command, published on npm |
+| `packages/cli` | The `clonelab` command, published on npm as `clonelab-agents` |
 | `packages/mcp` | The local MCP server, included in the command |
 | `packages/cloudflare-api` | Optional gallery: a Worker and a D1 database |
 | `apps/dashboard` | The website, a folder of static files |

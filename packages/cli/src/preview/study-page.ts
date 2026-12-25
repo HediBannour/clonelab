@@ -79,7 +79,7 @@ const PROOF = { holds: ["holds", "holds"], partly: ["not", "partly"], fails: ["n
 function score() {
   const { result, facts } = data;
   const known = h("section", {}, h("h2", {}, "What it is"), h("ul", {}, ...facts.map((fact) => h("li", {}, fact))));
-  if (!result) return [h("section", {}, h("h2", {}, "Not judged yet"), h("p", { className: "lead" }, "Run this, and the page fills in: "), h("pre", {}, "clonelab verify " + data.id)), known];
+  if (!result) return [h("section", {}, h("h2", {}, "Not judged yet"), h("p", { className: "lead" }, "Run this, and the page fills in: "), h("pre", {}, data.command + " verify " + data.id)), known];
   return [
     ...(result.improvements.length ? [h("section", {}, h("h2", {}, "What to change, most valuable first"), h("ul", {}, ...result.improvements.map(({ points, problem, fix }) => h("li", {}, problem, h("span", { className: "mark" }, "+" + points), h("p", { className: "because" }, fix)))))] : []),
     ...result.categories.map(({ label, score: points, checks }) => {
@@ -166,7 +166,7 @@ $("card").addEventListener("click", async (event) => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
     $("note").textContent = "Saved. It holds numbers only: no name, no address.";
-  } catch { $("note").textContent = "Run clonelab card " + data.id; }
+  } catch { $("note").textContent = "Run " + data.command + " card " + data.id; }
   button.focus();
 });
 

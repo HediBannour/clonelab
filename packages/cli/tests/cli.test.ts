@@ -30,6 +30,19 @@ describe("command line", () => {
     expect(machine).toMatchObject({ code: 1, value: { error: { message: "There is no file at absent.png." } } });
   });
 
+  it("names a command that the person can type, installed or through npx", async () => {
+    const npx = { npm_command: "exec" };
+    const [plain, through, lost, help, machine, cursor] = await Promise.all([clonelab(["demo"]), clonelab(["demo"], npx), clonelab(["analyze-url"], npx), clonelab(["--help"], npx), json(["preview", "absent"], npx), clonelab(["setup", "--agent", "cursor", "--npx", "--yes"], { ...npx, HOME: join(dir, "elsewhere"), USERPROFILE: join(dir, "elsewhere") })]);
+    expect(plain.out).toMatch(/Next: clonelab preview \S+ --open/);
+    expect(through.out).toMatch(/Next: npx clonelab-agents preview \S+ --open/);
+    expect(through.out).not.toMatch(/(?<!npx )\bclonelab [a-z]/);
+    expect(lost.err).toBe("npx clonelab-agents analyze-url needs an address.\nRun npx clonelab-agents --help for examples.\n");
+    expect(help.out).toContain("Write npx clonelab-agents in place of clonelab");
+    expect(machine.value.error?.hint).toContain("Run npx clonelab-agents list");
+    // There, it is the name of the server and not a command.
+    expect(cursor.out).toContain("check that clonelab is on");
+  });
+
   it("goes from a picture to code, then to an export", async () => {
     const { value } = await json(["analyze-image", "shot.png"]);
     const folder = join(dir, "work", ".clonelab", value.id);
@@ -66,7 +79,7 @@ describe("command line", () => {
 
     const done = await json(["setup", "--yes", "--npx"]);
     expect(done.value.results).toEqual([{ agent: "cursor", done: true, backup: null }, { agent: "codex", done: true, backup: null }]);
-    expect(JSON.parse(await readFile(join(dir, "home", ".cursor", "mcp.json"), "utf8"))).toEqual({ mcpServers: { clonelab: { command: "npx", args: ["-y", "clonelab", "mcp"] } } });
+    expect(JSON.parse(await readFile(join(dir, "home", ".cursor", "mcp.json"), "utf8"))).toEqual({ mcpServers: { clonelab: { command: "npx", args: ["-y", "clonelab-agents", "mcp"] } } });
     const { agents } = (await json(["doctor"])).value as unknown as { agents: { agent: string; connected: boolean }[] };
     expect(agents.filter((one) => one.connected).map((one) => one.agent)).toEqual(["cursor", "codex"]);
 

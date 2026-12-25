@@ -58,13 +58,13 @@ svg { flex: none; }
 
 /* Hero: the claim, then the bench where it is proved. */
 .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 32px clamp(32px, 5vw, 88px); padding: clamp(36px, 4.4vw, 68px) var(--gutter) clamp(32px, 3.6vw, 52px); }
-.pitch { display: grid; gap: 20px; }
+.pitch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 h1 { font-size: clamp(38px, 4.9vw, 76px); line-height: 1; letter-spacing: -0.038em; font-stretch: 114%; }
 .hero h1 span { display: block; }
 .hero h1 span + span { margin-top: 0.12em; }
 .pitch > p { max-width: 54ch; color: var(--muted); font-size: 17px; }
 .pitch .works { font-size: 15px; }
-.pitch .works code { color: var(--text); }
+.pitch .works code { color: var(--text); white-space: nowrap; }
 .instrument { display: flex; flex-direction: column; min-width: 0; background: var(--surface); }
 
 /* The bench: what was rebuilt on one side, at work on the other. */
@@ -322,7 +322,14 @@ h1 { font-size: clamp(38px, 4.9vw, 76px); line-height: 1; letter-spacing: -0.038
   .trace text { font-size: 20px; }
 }
 @media (max-width: 430px) { .wide { display: none; } .top .button { padding: 0 12px; } }
-@media (max-width: 379px) { .top .glyphs { display: none; } }
+@media (max-width: 379px) {
+  .top .glyphs { display: none; }
+  /* The whole command stays readable. The button keeps its picture, and its name for a screen reader. */
+  .command code { font-size: 13px; }
+  .command .button { min-width: 44px; padding: 0; justify-content: center; }
+  .command .button:not([data-state="failed"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .command .button[data-state="failed"] { padding: 0 12px; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }

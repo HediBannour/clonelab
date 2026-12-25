@@ -1,5 +1,6 @@
 import { createInterface } from "node:readline/promises";
 import { styleText } from "node:util";
+import { typed } from "./meta.ts";
 
 type Style = Parameters<typeof styleText>[0];
 
@@ -15,7 +16,7 @@ export class Ui {
   }
 
   line(text = ""): void {
-    if (!this.json) process.stdout.write(`${text}\n`);
+    if (!this.json) process.stdout.write(`${typed(text)}\n`);
   }
 
   title(text: string): void {

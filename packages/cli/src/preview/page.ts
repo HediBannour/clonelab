@@ -201,7 +201,7 @@ function render(next) {
   document.title = data.title + ", CloneLab preview";
   $("title").textContent = data.title;
   $("meta").textContent = data.id + ", " + data.notice;
-  $("score").replaceChildren(...(data.score === null ? ["Not checked yet. Run ", make("code", "clonelab verify " + data.id)] : [make("b", data.score), "/100 with clonelab verify"]));
+  $("score").replaceChildren(...(data.score === null ? ["Not checked yet. Run ", make("code", data.command + " verify " + data.id)] : [make("b", data.score), "/100 with clonelab verify"]));
   $("note").textContent = RUNNING;
   $("tabs").replaceChildren(...data.tabs.map((tab, i) => {
     const button = make("button", tab.label);
@@ -243,7 +243,7 @@ $("card").addEventListener("click", async (event) => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
     flash(button, "Saved");
-  } catch { flash(button, "Run clonelab card " + data.id); }
+  } catch { flash(button, "Run " + data.command + " card " + data.id); }
 });
 
 await load();

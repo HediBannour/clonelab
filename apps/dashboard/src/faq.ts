@@ -2,7 +2,7 @@
 export const FAQ = [
   {
     question: "What can it study?",
-    answer: "A page, a screenshot or a screen recording of an interface. A recording of the network, for an API. A conversation with its tool calls, for an agent. The recording of a platform game or of the sounds of an interface. A stylesheet, for a design system. Study several of them and clonelab blueprint puts them in one folder that starts.",
+    answer: "A page, a screenshot or a screen recording of an interface. A recording of the network, for an API. A conversation with its tool calls, for an agent. The recording of a platform game or of the sounds of an interface. A stylesheet, for a design system. Study several of them and the blueprint command puts them in one folder that starts.",
   },
   {
     question: "What can it not do?",
@@ -18,7 +18,7 @@ export const FAQ = [
   },
   {
     question: "How do I know that it is right?",
-    answer: "Each sentence of a study says what it rests on: seen, worked out or assumed. Then clonelab verify runs the code and tests what can be tested. For an API it calls every route, for a game a robot plays the level, for an agent it says yes and no. The proof is written next to each sentence.",
+    answer: "Each sentence of a study says what it rests on: seen, worked out or assumed. Then the verify command runs the code and tests what can be tested. For an API it calls every route, for a game a robot plays the level, for an agent it says yes and no. The proof is written next to each sentence.",
   },
   {
     question: "How is the score out of 100 made?",

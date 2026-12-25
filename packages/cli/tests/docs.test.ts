@@ -7,6 +7,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { startWorkspace, type Workspace } from "./helpers/workspace.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
+const { npmPackageName } = JSON.parse(await readFile(join(root, "clonelab.config.json"), "utf8")) as { npmPackageName: string };
 const text = (path: string) => readFile(join(root, path), "utf8");
 const pages = [...(await readdir(root)), ...(await readdir(join(root, "docs"))).map((name) => join("docs", name))].filter((name) => name.endsWith(".md"));
 
@@ -20,10 +21,18 @@ it.each(pages)("%s only points to files that exist", async (page) => {
   expect(missing.filter(Boolean)).toEqual([]);
 });
 
+it("every command to copy uses the name that is on npm", async () => {
+  const words = (await Promise.all(["README.md", "AGENTS.md", "docs/DEPLOY.md"].map(text))).join("\n");
+  const names = [...words.matchAll(/\bnpx (?:-y )?([@/\w-]*clonelab[\w-]*)|"-y", "([^"]+)"|npm install -g (\S+[\w-])/g)].map(([, a, b, c]) => a ?? b ?? c);
+  expect(names.length).toBeGreaterThan(20);
+  expect([...new Set(names)]).toEqual([npmPackageName]);
+});
+
 it("the README names every command, tool and format, and no other", async () => {
   const readme = await text("README.md");
   const help = (await work.clonelab(["--help"])).out;
-  const written = new Set([...readme.matchAll(/npx clonelab ([a-z][a-z-]+)/g)].map(([, name = ""]) => name));
+  const written = new Set([...readme.matchAll(new RegExp(`npx ${npmPackageName} ([a-z][a-z-]+)`, "g"))].map(([, name = ""]) => name));
+  expect(written.size).toBeGreaterThan(10);
   expect([...written].filter((name) => !help.includes(`clonelab ${name}`))).toEqual([]);
   const tools = [...(await text("packages/mcp/src/server.ts")).matchAll(/registerTool\("(\w+)"/g)].map(([, name = ""]) => name);
   expect([...new Set(readme.match(/\bclonelab_\w+/g))].sort()).toEqual(tools.sort());

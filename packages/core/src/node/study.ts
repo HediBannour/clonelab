@@ -16,7 +16,7 @@ export interface StudyOutcome extends StoredStudy { files: string[]; facts: stri
 const slugOf = (label: string) => label.toLowerCase().replace(/\.[a-z0-9]{2,5}$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32).replace(/-+$/, "");
 const labOf = (id: Study["lab"]): Lab => {
   const lab = LABS[id];
-  if (!lab) throw new CloneLabError(`This version of CloneLab cannot open a study of kind "${id}".`, "Update it: npx clonelab@latest");
+  if (!lab) throw new CloneLabError(`This version of CloneLab cannot open a study of kind "${id}".`, "Update CloneLab, then try again.");
   return lab;
 };
 

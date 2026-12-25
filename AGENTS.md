@@ -2,6 +2,8 @@
 
 ## If you use CloneLab
 
+On npm the package is `clonelab-agents`, so the commands start with `npx clonelab-agents`: `npx clonelab-agents setup` connects an agent, `npx clonelab-agents demo` shows an example. Once installed, the command is `clonelab`.
+
 1. For an interface, call `clonelab_analyze_url`, `clonelab_analyze_image` or `clonelab_analyze_video`. Pass a `selector` when only one component matters. For an API (HAR file), an agent (conversation or list of MCP tools), a game, sounds or a design system, call `clonelab_analyze_file`.
 2. For an interface, look at the picture that comes back. The numbers give sizes, colours and timing. Only the picture shows what the component is for.
 3. Before writing a component, call `clonelab_match`. If an open-source component is close, ask the person: adapt it, or build from scratch?

@@ -69,7 +69,7 @@ export const LABS: readonly LabText[] = [
     id: "product", title: "All together", from: "the agent uses the API",
     heading: "From several studies to one product that starts",
     summary: "Study the parts of a product one by one. CloneLab puts them in one folder, turns each route of the API into a tool of the agent, and runs both. It also writes the plan: what is connected, what is left, and what nobody knows yet.",
-    how: ["Study each part: its API, its agent, its interface, its look.", "Run clonelab blueprint.", "Start the folder with npm start. There is nothing to install."],
+    how: ["Study each part: its API, its agent, its interface, its look.", "Run the blueprint command.", "Start the folder with npm start. There is nothing to install."],
     command: "clonelab blueprint --name \"My product\"",
     hint: "Start the agent, say yes or no, and look at what reaches the API.",
     limits: ["It is a start and not a finished product: no accounts, no payments, and data in memory.", "Only the agent and the API are connected for you. The interface is left to you, with the way to do it.", "An API made of GraphQL only needs tools written by hand."],
