@@ -55,7 +55,7 @@ function Item({ item }: { item: PublicItem }) {
             <div><dt>Tokens</dt><dd><Tokens tokens={item.spec.tokens} /></dd></div>
           </dl>
           <Tabs label="Stack" items={STACKS} value={stack} onChange={setStack} panelId="community-code" />
-          <p className="pair"><CopyButton text={code}>Copy code</CopyButton><CopyButton text={prompt}>Copy prompt</CopyButton><SaveCard title={findExample(item.spec.pattern)?.title ?? "Component"} name={item.spec.pattern} spec={item.spec} score={null} tune={tune} /></p>
+          <p className="pair"><CopyButton result text={code}>Copy code</CopyButton><CopyButton result text={prompt}>Copy prompt</CopyButton><SaveCard title={findExample(item.spec.pattern)?.title ?? "Component"} name={item.spec.pattern} spec={item.spec} score={null} tune={tune} /></p>
           <p className="origin"><Licence stack={stack} needs /></p>
         </div>
       </section>

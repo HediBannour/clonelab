@@ -65,6 +65,11 @@ export async function analyse(ui: Ui, request: Request, out?: string): Promise<n
   return 0;
 }
 
+/** The last line of a demo and of a blueprint. Like every line, it stays out of --json. */
+function thanks(ui: Ui): void {
+  if (config.githubRepo) ui.note(`\nIf CloneLab helps, a star keeps it going: https://github.com/${config.githubRepo}`);
+}
+
 async function showStudy(ui: Ui, { id, folder, lab, study, facts, files }: StudyOutcome): Promise<void> {
   ui.line(`\n${ui.paint("green", "Studied")}  ${id}`);
   for (const fact of facts) ui.line(`  ${fact}`);
@@ -123,6 +128,7 @@ export async function blueprint(ui: Ui, ids: readonly string[], options: { name?
   if (options.demo) ui.title("One invented example of each kind is studied, run and put together.");
   const made = await (options.demo ? demoBlueprint(storeRoot(), settings) : makeBlueprint(storeRoot(), ids, settings));
   showBlueprint(ui, made);
+  thanks(ui);
   ui.result(made);
   if (options.open) openInBrowser(pathToFileURL(join(made.folder, "index.html")).href);
   return 0;
@@ -135,6 +141,7 @@ export async function demoLab(ui: Ui, name: string, options: { open: boolean }):
   const outcome = await studyDemo(id.data, storeRoot());
   ui.title(`An invented example was studied: ${outcome.study.source.label}`);
   await showStudy(ui, outcome);
+  thanks(ui);
   ui.result(studyResult(outcome));
   return options.open ? preview(ui, outcome.id, { open: true }) : 0;
 }
@@ -158,6 +165,7 @@ export async function demo(ui: Ui, options: { open: boolean }): Promise<number> 
   ui.line(`  Written: ${files.filter((path) => path.startsWith("code")).length} files of original MIT code in ${here(join(folder, "code"))}`);
   ui.line(`\nNext: clonelab preview ${id} --open`);
   ui.note("Then your own: clonelab analyze <address, picture, recording or file>");
+  thanks(ui);
   ui.result({ id, folder, files, measured: { spring: curve.spring.value, staggerMs: analysis.motion.staggerMs, overshoot: curve.overshoot }, truth, error, tookMs: Math.round(took), motion: describeMotion(spec) });
   return options.open ? preview(ui, id, { open: true }) : 0;
 }

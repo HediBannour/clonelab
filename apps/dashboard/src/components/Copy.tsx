@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CopyIcon, DoneIcon } from "./icons.tsx";
+import { tellCopied } from "./Stars.tsx";
 
 async function write(text: string): Promise<boolean> {
   try {
@@ -10,15 +11,18 @@ async function write(text: string): Promise<boolean> {
   }
 }
 
-interface Props { text: string | (() => Promise<string>); children: ReactNode; label?: string; className?: string; icon?: boolean }
+/** "result" is for what CloneLab made, code or a prompt, and not for a command to install it. */
+interface Props { text: string | (() => Promise<string>); children: ReactNode; label?: string; className?: string; icon?: boolean; result?: boolean }
 
-export function CopyButton({ text, children, label, className = "button", icon = true }: Props) {
+export function CopyButton({ text, children, label, className = "button", icon = true, result = false }: Props) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = async () => {
     const value = typeof text === "string" ? text : await text().catch(() => "");
-    setState(value && (await write(value)) ? "done" : "failed");
+    const done = value !== "" && (await write(value));
+    setState(done ? "done" : "failed");
+    if (done && result) tellCopied();
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setState("idle"), 1800);
   };

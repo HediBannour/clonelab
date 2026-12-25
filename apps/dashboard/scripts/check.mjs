@@ -43,9 +43,10 @@ const GALLERY = { "/api/items": { items: [{ id, title, source, pattern, createdA
 
 /** Every page is opened in a new context. Any complaint of the browser is a failure. */
 async function visit(path, options, act) {
+  let counted = 0;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], ...options });
   // GitHub is not part of what is checked, and limits how often one address may ask.
-  await context.route("https://api.github.com/**", (route) => route.fulfill({ json: { stargazers_count: 1234 }, headers: { "access-control-allow-origin": "*" } }));
+  await context.route("https://api.github.com/**", (route) => { counted++; return route.fulfill({ json: { stargazers_count: 1234 }, headers: { "access-control-allow-origin": "*" } }); });
   if (config.apiBaseUrl) await context.route(`${config.apiBaseUrl}/**`, (route) => {
     const body = GALLERY[new URL(route.request().url()).pathname];
     return route.fulfill({ status: body ? 200 : 404, json: body ?? { error: "There is no such item." }, headers: { "access-control-allow-origin": "*" } });
@@ -61,6 +62,7 @@ async function visit(path, options, act) {
     await page.goto(base + path);
     await act(page, name);
     const { client, scroll } = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+    if (config.githubRepo) expect(`${name} asks GitHub for the number of stars once`, counted === 1, String(counted));
     expect(`${name} fits its window`, scroll <= client, `${scroll} px wide`);
   } catch (error) {
     failures.push(`${name}: ${error.message.split("\n")[0]}`);
@@ -86,7 +88,12 @@ const jobs = [
     const agent = page.frameLocator(".running iframe");
     if (config.githubRepo) {
       await page.getByRole("link", { name: "1,234 stars on GitHub" }).waitFor();
-      checks++;
+      await page.locator(".band").getByRole("link", { name: "Star on GitHub, 1,234 stars so far" }).waitFor();
+      checks += 2;
+      // A command to install CloneLab is not a result: nobody is asked for anything yet.
+      await page.locator(".hero .command button").first().click();
+      await page.locator(".hero .command").getByText("Copied").first().waitFor();
+      expect("does not ask for a star after a command", (await page.locator(".note p").count()) === 0);
     }
     await agent.locator(".gate button.main").waitFor();
     expect("the agent asks before it changes something", (await agent.locator(".gate").first().innerText()).includes("edit_file"));
@@ -112,6 +119,10 @@ const jobs = [
     // The browser hands the text over a moment after the button says so.
     const clipboard = async () => { await page.waitForTimeout(150); return page.evaluate(() => navigator.clipboard.readText()); };
     const card = page.locator(".card").first();
+    await page.evaluate(() => {
+      window.notes = 0;
+      new MutationObserver((changes) => { for (const { addedNodes } of changes) window.notes += addedNodes.length; }).observe(document.querySelector(".note"), { childList: true });
+    });
     for (const [stack, sign] of [["CSS", "<!doctype html>"], ["GSAP", 'from "gsap"'], ["Svelte", "<script>"], ["Tokens", "$value"]]) {
       await page.locator(".filters").getByRole("button", { name: stack, exact: true }).click();
       await card.locator("footer button").first().click();
@@ -119,6 +130,8 @@ const jobs = [
       expect(`copies the ${stack} code`, (await clipboard()).includes(sign));
       await card.getByText("Copied").waitFor({ state: "detached" });
     }
+    // Several copies on one page, and one question, that leaves by itself.
+    if (config.githubRepo) expect("asks for a star once", (await page.evaluate(() => window.notes)) === 1, String(await page.evaluate(() => window.notes)));
     await page.locator(".filters").getByRole("button", { name: "GSAP", exact: true }).click();
     expect("says that GSAP has its own licence", (await page.locator(".filters p").innerText()).includes("GSAP itself is not") && (await page.locator(".filters p a").getAttribute("href")) === "https://gsap.com/community/standard-license/");
     await page.locator(".filters").getByRole("button", { name: "Screenshot" }).click();
@@ -142,6 +155,34 @@ const jobs = [
     await page.getByText("asks for less motion").waitFor();
     checks++;
   }),
+  // After a copy, one line asks for a star. It takes no focus, stays while it is pointed at, and is not for people who went there already.
+  ...(config.githubRepo ? [{}, phone, small].map((options) => () => visit("/x/spring-drawer", options, async (page, name) => {
+    const repo = `https://github.com/${config.githubRepo}`;
+    await page.context().route(`${repo}**`, (route) => route.fulfill({ contentType: "text/html", body: "<title>The repository</title>" }));
+    const copy = page.locator(".source header").getByRole("button", { name: "Copy prompt" });
+    await copy.click();
+    const note = page.getByRole("status").getByText("Copied — if CloneLab helps, a star on GitHub keeps it going");
+    await note.waitFor();
+    const { x, y, width, height } = await note.boundingBox();
+    const { width: across, height: down } = page.viewportSize();
+    expect(`${name} shows the note inside its window`, x >= 0 && y > down / 2 && x + width <= across && y + height <= down, JSON.stringify({ x, y, width, height }));
+    expect(`${name} leaves the focus on the button`, await copy.evaluate((button) => button === document.activeElement));
+    if (!options.isMobile) {
+      await note.hover();
+      await page.waitForTimeout(6500);
+      expect(`${name} keeps the note while it is pointed at`, await note.isVisible());
+      await page.mouse.move(5, 5);
+    }
+    if (options === small) return note.waitFor({ state: "detached" });
+    const [opened] = await Promise.all([page.context().waitForEvent("page"), note.getByRole("link").click()]);
+    await opened.waitForLoadState();
+    expect(`${name} opens the repository beside the page`, opened.url().replace(/\/$/, "") === repo && new URL(page.url()).pathname === "/x/spring-drawer", opened.url());
+    await opened.close();
+    await page.reload();
+    await copy.click();
+    await page.locator(".source header").getByText("Copied").waitFor();
+    expect(`${name} does not ask again`, (await page.locator(".note p").count()) === 0);
+  })) : []),
   // The curve is shaped on the CSS version, whatever the stack, and follows in the code.
   () => visit("/x/spring-drawer", {}, async (page) => {
     await page.locator(".toolbar").getByRole("tab", { name: "GSAP", exact: true }).click();

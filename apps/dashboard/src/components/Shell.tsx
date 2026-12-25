@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { site, version } from "../site.ts";
 import { Mark } from "./icons.tsx";
-import { Stars } from "./Stars.tsx";
+import { StarBand, StarNote, Stars } from "./Stars.tsx";
 import { TryMcp } from "./TryMcp.tsx";
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -13,6 +13,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav aria-label="CloneLab"><Stars /><TryMcp /></nav>
       </header>
       <main id="main">{children}</main>
+      <StarBand />
       <footer className="bottom">
         <p>CloneLab {version}. MIT licence. Runs on your computer.</p>
         <ul>
@@ -23,6 +24,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {site.libraryUrl && <p>Part of the library at <a href={site.libraryUrl}>{new URL(site.libraryUrl).host}</a>.</p>}
         <p>Not affiliated with Anthropic, OpenAI, Cursor, X or any product you study. Their names belong to them.</p>
       </footer>
+      <StarNote />
     </>
   );
 }

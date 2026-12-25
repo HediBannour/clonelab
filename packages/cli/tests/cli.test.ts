@@ -137,11 +137,24 @@ describe("command line", () => {
     expect((await clonelab(["publish", value.id])).code).toBe(1);
   });
 
+  it("asks for a star in one line, at the end of a demo or a blueprint, and never in JSON", async () => {
+    const ask = "If CloneLab helps, a star keeps it going: https://github.com/HediBannour/clonelab\n";
+    const [plain, lab, machine, fork, list] = await Promise.all([clonelab(["demo"]), clonelab(["demo", "sound"]), clonelab(["demo", "--json"]), clonelab(["demo"], { CLONELAB_GITHUB_REPO: "someone/else" }), clonelab(["list"])]);
+    for (const { out } of [plain, lab]) {
+      expect(out.endsWith(`\n${ask}`)).toBe(true);
+      expect(out.split("github.com")).toHaveLength(2);
+    }
+    expect(fork.out).toMatch(/https:\/\/github\.com\/someone\/else\n$/);
+    expect(() => JSON.parse(machine.out)).not.toThrow();
+    for (const { out } of [machine, list]) expect(out).not.toContain("a star");
+  });
+
   it("puts a whole product together from invented parts, and it starts from one folder", async () => {
     await json(["demo", "api"]);
     const { value: agent } = await json(["demo", "agent"]);
     const said = await clonelab(["blueprint", "latest", "--name", "Tidewater", "--no-verify"]);
     expect(said).toMatchObject({ code: 0, out: expect.stringContaining("no score") });
+    expect(said.out).toMatch(/npm start\n\nIf CloneLab helps, .*\n$/);
     const { code, value } = await json(["blueprint", "--name", "Tidewater"]);
     expect(code).toBe(0);
     expect(value).toMatchObject({ id: expect.stringMatching(/^blueprint-tidewater-/), joined: { score: 100 } });

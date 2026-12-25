@@ -1,6 +1,6 @@
 {
   "name": "clonelab-monorepo",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "CloneLab: a local clean-room studio that rebuilds interfaces, APIs, agents, games, sounds and design systems as original, MIT-licensed code.",
   "license": "MIT",

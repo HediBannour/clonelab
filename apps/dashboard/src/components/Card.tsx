@@ -34,8 +34,8 @@ export function Card({ example, stack }: { example: Example; stack: Stack }) {
         </p>
       </div>
       <footer>
-        <CopyButton text={async () => joined((await codeOf(slug, stack)).files)} label={`Copy code of ${title} in ${stackLabel}`}>Copy code</CopyButton>
-        <CopyButton text={async () => (await codeOf(slug, stack)).prompt} label={`Copy prompt for ${title} in ${stackLabel}`}>Copy prompt</CopyButton>
+        <CopyButton result text={async () => joined((await codeOf(slug, stack)).files)} label={`Copy code of ${title} in ${stackLabel}`}>Copy code</CopyButton>
+        <CopyButton result text={async () => (await codeOf(slug, stack)).prompt} label={`Copy prompt for ${title} in ${stackLabel}`}>Copy prompt</CopyButton>
         <a className="button square" href={shareLink(title, { kind: "example", slug })} target="_blank" rel="noopener noreferrer" aria-label={`Share ${title} on X`}><XIcon /></a>
         <p>Official example, {CLEAN_ROOM_NOTICE}</p>
       </footer>

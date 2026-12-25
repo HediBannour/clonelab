@@ -63,7 +63,7 @@ export function ExamplePage({ example, highlighted }: { example: Example; highli
         </div>
         <div className="shape">
           <CurveEditor key={slug} spec={spec} frame={running} onChange={setTune} onUse={() => setShaping(true)}>
-            <CopyButton className="button solid" text={code} label={`Copy the ${label} code with this curve`}>Copy {label} code</CopyButton>
+            <CopyButton result className="button solid" text={code} label={`Copy the ${label} code with this curve`}>Copy {label} code</CopyButton>
             {shown === "css" && <Reading example={example} frame={frame} loaded={loaded} />}
           </CurveEditor>
         </div>
@@ -79,8 +79,8 @@ export function ExamplePage({ example, highlighted }: { example: Example; highli
         <header>
           <h2>Code</h2>
           <div>
-            <CopyButton text={code}>Copy code</CopyButton>
-            <CopyButton text={prompt}>Copy prompt</CopyButton>
+            <CopyButton result text={code}>Copy code</CopyButton>
+            <CopyButton result text={prompt}>Copy prompt</CopyButton>
             <SaveCard title={title} name={slug} spec={spec} score={score} tune={tune} />
             <a className="button square" href={shareLink(title, { kind: "example", slug })} target="_blank" rel="noopener noreferrer" aria-label="Share on X"><XIcon /></a>
           </div>

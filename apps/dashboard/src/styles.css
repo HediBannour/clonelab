@@ -288,8 +288,17 @@ h1 { font-size: clamp(38px, 4.9vw, 76px); line-height: 1; letter-spacing: -0.038
 
 #root { display: flex; flex-direction: column; min-height: 100dvh; }
 #root > main { flex: 1; }
-.bottom { border-top: 1px solid var(--line); margin-top: -1px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding: 32px var(--gutter) 48px; color: var(--muted); font-size: 15px; }
+.band, .bottom { border-top: 1px solid var(--line); margin-top: -1px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding: 32px var(--gutter) 48px; font-size: 15px; }
+.band { align-items: center; padding-block: 28px; font-size: 17px; }
+.band p span, .count, .bottom { color: var(--muted); }
+.count { font-variant-numeric: tabular-nums; }
 .bottom ul { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+
+/* After a copy: one line at the bottom, that leaves by itself. */
+.note { position: fixed; inset: auto 16px 16px; z-index: 2; display: grid; justify-items: center; pointer-events: none; }
+.note p { padding: 11px 18px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; background: #1c1c20; font-size: 15px; line-height: 1.4; text-align: center; text-wrap: balance; pointer-events: auto; }
+.note a { white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) { .note p { animation: appear 160ms both; } }
 
 @media (max-width: 1180px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 940px) {
