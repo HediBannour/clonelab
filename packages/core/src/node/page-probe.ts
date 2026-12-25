@@ -227,7 +227,8 @@ export function collectAccess(selector: string | null): RawAccess {
   const pictures = all.filter((el) => /^(?:IMG|VIDEO|CANVAS|PICTURE)$/.test(el.tagName) && shown(el)).slice(0, 200).map((el) => ({ el, r: rectOf(el) }));
   const groups = new Map<string, RawAccess["text"][number]>();
   for (const el of all) {
-    if (!ownText(el) || !shown(el) || /^(?:SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TITLE|OPTION)$/.test(el.tagName) || el.closest("[aria-hidden='true'],:disabled")) continue;
+    if (!ownText(el) || !shown(el) || /^(?:SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TITLE|OPTION)$/.test(el.tagName) || el.closest(":disabled")) continue;
+    // What is hidden from screen readers only is still read by everyone else, such as the label drawn again on a moving pill.
     const r = rectOf(el);
     if (r.width < 4 || r.height < 4) continue;
     const s = getComputedStyle(el);

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import jpeg from "jpeg-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { analysisSchema, assignRoles, contrastLevel, contrastRatio, mergeColors, parseColor, specFromAnalysis, toHex } from "../src/index.ts";
+import { analysisSchema, assignRoles, contrastLevel, contrastRatio, emptyTokens, mergeColors, parseColor, specFromAnalysis, toHex, tokensFromAnalysis } from "../src/index.ts";
 import { analyzeImage, decodeImage, readImage, sniffImage } from "../src/node/index.ts";
 import { draw, pageShapes, toPng } from "./helpers/draw.ts";
 
@@ -105,6 +105,20 @@ describe("analyzeImage", () => {
     expect(on(spec.tokens.text, spec.tokens.surface)).toBeGreaterThanOrEqual(4.5);
     expect(on(spec.tokens.muted, spec.tokens.raised)).toBeGreaterThanOrEqual(4.5);
     expect(on(spec.tokens.accentText, spec.tokens.accent)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps every text readable, whatever the colours of the picture", () => {
+    const steps = ["00", "44", "99", "dd", "ff"];
+    const every = steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => `#${r}${g}${b}`)));
+    const on = (a: string, b: string) => contrastRatio(parseColor(a)!, parseColor(b)!);
+    const unreadable: string[] = [];
+    for (const background of every) for (const accent of every) {
+      const color = (hex: string, role: "background" | "accent") => ({ hex, role, share: 0.5 });
+      const made = tokensFromAnalysis({ tokens: { ...emptyTokens(), colors: [color(background, "background"), color(accent, "accent")] } });
+      const pairs = [[made.accentText, made.accent], ...[made.text, made.muted].flatMap((ink) => [made.background, made.surface, made.raised].map((ground) => [ink, ground] as const))] as const;
+      if (on(made.accent, made.background) < 3 || pairs.some(([ink, ground]) => on(ink, ground) < 4.5)) unreadable.push(`${background} ${accent}`);
+    }
+    expect(unreadable).toEqual([]);
   });
 
   it("reads JPEG, and trusts the content rather than the name", async () => {

@@ -326,7 +326,8 @@ export function mountCurveEditor(host: HTMLElement, { original, start, exact, ma
       else if (wanted) send({ play: true });
       known = true;
     }
-    if (typeof said?.started === "number") {
+    // Said before the component heard that it is held: it comes too late.
+    if (typeof said?.started === "number" && held === null) {
       wanted = false;
       total = clamp(said.started, 0, 60_000);
       playing = performance.now();

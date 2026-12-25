@@ -4,7 +4,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/.wrangler/**", "**/.clonelab/**", "apps/dashboard/frames/**", "apps/dashboard/public/**", "apps/dashboard/.ssr/**", "apps/dashboard/src/generated/**", "packages/core/tests/fixtures/**"] },
+  { ignores: ["**/dist/**", "**/node_modules/**", "**/.wrangler/**", "**/.clonelab/**", "apps/dashboard/frames/**", "apps/dashboard/public/**", "apps/dashboard/.ssr/**", "apps/dashboard/.film/**", "apps/dashboard/src/generated/**", "packages/core/tests/fixtures/**"] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   ...tseslint.configs.stylistic,

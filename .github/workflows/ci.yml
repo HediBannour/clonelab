@@ -28,7 +28,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       # Chrome comes with the runner. The tests of recordings need ffmpeg.
-      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      # A mirror that stops answering would hold the job until its end, so each try has a limit.
+      - run: |
+          for try in 1 2 3; do
+            sudo timeout 90 apt-get update -q && sudo timeout 150 apt-get install -yq --no-install-recommends ffmpeg && break
+            sudo dpkg --configure -a
+          done
+          ffmpeg -version | head -n 1
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:config
       - run: pnpm typecheck

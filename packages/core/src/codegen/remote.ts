@@ -21,6 +21,8 @@ const release = () => {
   held = [];
 };
 const hold = () => {
+  // What is left of the play before is brought to its end. Otherwise it would pass for the movement that starts now.
+  for (const one of running()) one.finish();
   // Half of the turns go back. They are skipped until the component moves in.
   for (let tries = 0; tries < 4 && !held.length; tries++) {
     play();

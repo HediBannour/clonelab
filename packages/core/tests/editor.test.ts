@@ -74,6 +74,34 @@ describe.skipIf(!browser).concurrent("the curve editor, in a browser", () => {
     }
   });
 
+  it.for(["command-palette", "spring-drawer", "pill-navigation"])("%s stays where it is held, even when it was moving", async (slug, { expect }) => {
+    const page = await open(EXAMPLES.find((example) => example.slug === slug)!);
+    try {
+      await page.getByRole("button", { name: "Bezier" }).click();
+      await page.getByLabel("Duration, exact value").fill("600");
+      const time = page.getByLabel("Moment of the movement");
+      const held = () => running(page).then((all) => all.filter(({ duration, state, at }) => state === "paused" && Math.abs(duration - 600) < 1 && at === 150).length);
+      // Some turns open and some close: each of them is caught on its way.
+      for (let turn = 0; turn < 4; turn++) {
+        await page.getByRole("button", { name: "Play" }).click();
+        await page.waitForTimeout(200);
+        await time.fill("150");
+        await expect.poll(held).toBeGreaterThan(0);
+        await page.waitForTimeout(100);
+        expect(await held()).toBeGreaterThan(0);
+      }
+      // The component says that it started before it hears that it is held. A change must still keep it held.
+      await component(page).evaluate(() => { parent.postMessage({ clonelab: { started: 600 } }, "*"); });
+      await page.waitForTimeout(50);
+      await page.getByLabel("Duration, exact value").fill("800");
+      // A change that is not held plays 280 ms later.
+      await page.waitForTimeout(400);
+      await expect.poll(async () => (await running(page)).some(({ duration, state, at }) => state === "paused" && Math.abs(duration - 800) < 1 && at === 150)).toBe(true);
+    } finally {
+      await page.close();
+    }
+  });
+
   it("can be used without a mouse, and gives the focus back", async ({ expect }) => {
     const page = await open(EXAMPLES.find(({ slug }) => slug === "spring-drawer")!);
     try {
