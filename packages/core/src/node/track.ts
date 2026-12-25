@@ -333,6 +333,8 @@ function trackSegment(clip: Clip, region: Region, [firstStill, lastMoving]: [num
   const shift = { l: last.left - first.left, r: last.right - first.right, t: last.top - first.top, b: last.bottom - first.bottom };
   const slidesX = Boolean(edgeX) || (!edgeY && Math.sign(shift.l) === Math.sign(shift.r) && Math.min(Math.abs(shift.l), Math.abs(shift.r)) >= reach);
   const slidesY = Boolean(edgeY) || (!edgeX && Math.sign(shift.t) === Math.sign(shift.b) && Math.min(Math.abs(shift.t), Math.abs(shift.b)) >= reach);
+  // The changed area of a round part gets shorter as it slows down, from both sides at once. That is its shape, not a move.
+  const together = (one: number, other: number) => Math.sign(one) === Math.sign(other) && Math.min(Math.abs(one), Math.abs(other)) >= reach / 2;
   const growsX = Math.sign(shift.l) === -Math.sign(shift.r) && Math.min(Math.abs(shift.l), Math.abs(shift.r)) >= 2;
   const growsY = Math.sign(shift.t) === -Math.sign(shift.b) && Math.min(Math.abs(shift.t), Math.abs(shift.b)) >= 2;
 
@@ -387,8 +389,8 @@ function trackSegment(clip: Clip, region: Region, [firstStill, lastMoving]: [num
       progress = main.path.map((p) => 1 - (settled - p) / (travel || 1));
     }
     const full = 1 / Math.max(0.5, 1 - missed);
-    if (Math.abs(dx) >= reach / 2) origin.x = -dx * scale * full;
-    if (Math.abs(dy) >= reach / 2) origin.y = -dy * scale * full;
+    if (Math.abs(dx) >= reach / 2 && (slidesX || together(shift.l, shift.r))) origin.x = -dx * scale * full;
+    if (Math.abs(dy) >= reach / 2 && (slidesY || together(shift.t, shift.b))) origin.y = -dy * scale * full;
   } else if (growsX || growsY) {
     const sizes = boxes.map((b) => (growsX ? b.right - b.left : b.bottom - b.top));
     const path = sizes.map((size, i) => (i === 0 || size >= at(sizes, i - 1) ? size : (sizes[i + 1] ?? size)));

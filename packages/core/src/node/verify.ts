@@ -189,8 +189,9 @@ function structureChecks({ structure }: Measured, spec: ComponentSpec, source: A
   const groups = structure.reduce((sum, { reading }) => sum + reading.groups, 0);
   const aligned = structure.reduce((sum, { reading }) => sum + reading.aligned, 0);
 
-  // The colours that were chosen, and black, white and see-through layers of them.
-  const palette = [spec.tokens.background, spec.tokens.surface, spec.tokens.raised, spec.tokens.text, spec.tokens.muted, spec.tokens.accent, spec.tokens.accentText].flatMap((hex) => parseColor(hex) ?? []).map(rgbToOklab);
+  // The colours that were chosen, and the ones that were measured: a part can be given its own colour back.
+  const measured = source?.tokens.colors.map(({ hex }) => hex) ?? [];
+  const palette = [spec.tokens.background, spec.tokens.surface, spec.tokens.raised, spec.tokens.text, spec.tokens.muted, spec.tokens.accent, spec.tokens.accentText, ...measured].flatMap((hex) => parseColor(hex) ?? []).map(rgbToOklab);
   const painted = (wide?.colors ?? []).flatMap((css) => { const color = parseColor(css); return color && color.a > 0.5 ? [rgbToOklab(color)] : []; });
   const own = painted.filter((color) => palette.some((known) => labDistance(known, color) < 0.05)).length;
 

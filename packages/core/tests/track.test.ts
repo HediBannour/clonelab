@@ -35,6 +35,26 @@ describe("trackMotion", () => {
     expect(Math.abs(track!.from.y - 120)).toBeLessThan(5);
   });
 
+  it("reads no drift in a round part that goes straight, and keeps the one of a part that goes askew", () => {
+    const spring = { stiffness: 190, damping: 15, mass: 1 };
+    const clip = render([], { seconds: 1.6 });
+    clip.frames.forEach((frame, f) => {
+      const left = 30 + 130 * springAt(spring, Math.max(0, f / 60 - 0.2));
+      const [half, middle] = [26, 130];
+      for (let y = middle - half; y < middle + half; y++) {
+        const inset = half - Math.sqrt(Math.max(0, half ** 2 - (y + 0.5 - middle) ** 2));
+        for (let x = Math.ceil(left + inset); x < left + 130 - inset; x++) frame[y * clip.width + x] = 240;
+      }
+    });
+    const [pill] = trackMotion(clip).tracks;
+    expect(pill!.kind).toBe("translate");
+    expect(Math.abs(pill!.from.x + 130)).toBeLessThan(6);
+    expect(pill!.from.y).toBe(0);
+    const [askew] = trackMotion(render([{ at: (s) => { const p = play(s, 0.2, 0.6, cubic); return { x: 40 + 240 * p, y: 120 - 20 * p, width: 80, height: 60 }; } }], { seconds: 1 })).tracks;
+    expect(Math.abs(askew!.from.x + 240)).toBeLessThan(6);
+    expect(Math.abs(askew!.from.y - 20)).toBeLessThan(4);
+  });
+
   it("reads a short slide hidden inside a fade", () => {
     const [track] = trackMotion(render([{ at: (s) => { const p = play(s, 0.2, 0.6, cubic); return { x: 160, y: 120 - 24 * p, width: 120, height: 60, opacity: p }; } }], { seconds: 1 })).tracks;
     expect(track).toMatchObject({ kind: "translate", easing: { nearest: "ease-out-cubic" } });

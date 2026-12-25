@@ -76,6 +76,18 @@ describe.skipIf(!probe.browser).concurrent("verify", () => {
     expect(dead.improvements.map(({ fix }) => fix).join()).toContain('Keep the class "segments"');
   });
 
+  it("lets a part take back a colour that was measured, and still sees one that comes from nowhere", async () => {
+    const analysis: Analysis = analysisSchema.parse({
+      schemaVersion: SCHEMA_VERSION, id: "video-verify-abc124", createdAt: "2026-01-02T03:04:05.000Z", notice: "clean-room reconstruction", mode: "full",
+      source: { type: "video", label: "ferry.mp4", width: 1280, height: 720 }, tokens: { ...emptyTokens(), colors: [{ hex: "#fcb69e", share: 0.13, role: "accent" }] }, sections: [], states: [], graph: null, accessibility: null, warnings: [],
+      motion: emptyMotion(), pattern: { id: "segmented-control", confidence: "high", reason: "Test." },
+    });
+    const painted = (color: string) => verifyRebuild({ id: analysis.id, html: pageOf("segmented-control").replace(/--surface: [^;]+;/, `--surface: ${color};`), file: "test.html", spec: example("segmented-control").spec, source: analysis });
+    const [measured, invented] = await Promise.all([painted("#fcb69e"), painted("#2fd66b")]);
+    expect(check(measured, "Tokens in use").status).toBe("pass");
+    expect(check(invented, "Tokens in use").status).not.toBe("pass");
+  });
+
   it("compares with the original when there is one, reads the file on the disk, and keeps the result", async () => {
     const curve = { ...curveFromCss("m1", "cubic-bezier(0.2, 0, 0, 1)", 380)! };
     const analysis: Analysis = analysisSchema.parse({

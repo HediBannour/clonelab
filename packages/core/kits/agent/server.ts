@@ -47,6 +47,10 @@ createServer((message, reply) => {
     reply.on("close", () => { body.destroy(); });
     body.pipe(reply);
   }).catch(() => { reply.destroy(); });
+}).on("error", (error: NodeJS.ErrnoException) => {
+  if (error.code !== "EADDRINUSE") throw error;
+  console.error(`Port ${PORT} is taken by another program. Set PORT to another number.`);
+  process.exitCode = 1;
 }).listen(PORT, HOST, () => {
   console.log(`${NAME} is at http://localhost:${PORT}, played by ${model?.name ?? "a script"}, with ${process.env.WORKSPACE ? `the files of ${process.env.WORKSPACE}` : "invented files in memory"}`);
   if (!real) console.log("For a real model: npm install @anthropic-ai/sdk, set ANTHROPIC_API_KEY, then node server.ts --live");

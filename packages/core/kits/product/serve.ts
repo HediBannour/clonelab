@@ -19,6 +19,7 @@ export interface Whole {
   api?: Handle;
   /** Lives under /agent/. */
   agent?: { page: string; handle: Handle };
+  /** When nothing is asked for: 8080, or a free one if another program is there. */
   port?: number;
 }
 
@@ -40,7 +41,7 @@ async function pass(handle: Handle, message: IncomingMessage, reply: ServerRespo
   body.pipe(reply);
 }
 
-export function serve({ root, pages, api, agent, port = Number(process.env.PORT ?? 8080) }: Whole): Promise<{ url: string; close: () => Promise<void> }> {
+export function serve({ root, pages, api, agent, port = process.env.PORT ? Number(process.env.PORT) : undefined }: Whole): Promise<{ url: string; close: () => Promise<void> }> {
   const known = new Map([["/", "index.html"], ...pages.map((path): [string, string] => [`/${path}`, path])]);
   const server = createServer((message, reply) => {
     const { host = "", origin } = message.headers;
@@ -58,13 +59,18 @@ export function serve({ root, pages, api, agent, port = Number(process.env.PORT 
     show().catch(() => { reply.destroy(); });
   });
   return new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port, HOST, () => {
+    server.on("error", (error: NodeJS.ErrnoException) => {
+      if (port !== undefined || error.code !== "EADDRINUSE") { reject(error); return; }
+      port = 0;
+      server.listen(port, HOST);
+    });
+    server.once("listening", () => {
       const address = server.address();
       resolve({
         url: `http://localhost:${typeof address === "object" && address ? address.port : port}/`,
         close: () => new Promise((done) => { server.closeAllConnections(); server.close(() => { done(); }); }),
       });
     });
+    server.listen(port ?? 8080, HOST);
   });
 }

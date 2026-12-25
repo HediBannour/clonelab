@@ -21,4 +21,8 @@ createServer((request, response) => {
     else if (/^\/[a-z]+\.ts$/.test(path)) send("text/javascript", stripTypeScriptTypes(await readFile(new URL(`.${path}`, here), "utf8")));
     else response.writeHead(404).end();
   })().catch((error: unknown) => { response.writeHead(500, { "content-type": "text/plain; charset=utf-8" }).end(error instanceof Error ? error.message : "It broke"); });
+}).on("error", (error: NodeJS.ErrnoException) => {
+  if (error.code !== "EADDRINUSE") throw error;
+  console.error(`Port ${port} is taken by another program. Set PORT to another number.`);
+  process.exitCode = 1;
 }).listen(port, "127.0.0.1", () => { console.log(`http://localhost:${port}`); });

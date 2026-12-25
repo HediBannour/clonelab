@@ -1,5 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -90,6 +91,29 @@ describe("a whole product", () => {
     } finally {
       // The one started above.
       child.kill();
+    }
+  });
+
+  it("starts all the same when its port is taken, and each part says so in plain words", async () => {
+    const holder = createServer();
+    // Another program may be there already. That does as well.
+    await new Promise<void>((resolve) => { holder.once("error", () => { resolve(); }).listen(8080, "127.0.0.1", () => { resolve(); }); });
+    const child = spawn(process.execPath, ["product/start.ts"], { cwd: demo.folder, env: { PATH: process.env.PATH } });
+    try {
+      const url = await new Promise<string>((resolve, reject) => {
+        child.stdout.on("data", (chunk: Buffer) => { const found = /http:\/\/localhost:\d+\//.exec(chunk.toString()); if (found) resolve(found[0]); });
+        child.stderr.on("data", (chunk: Buffer) => { reject(new Error(chunk.toString())); });
+      });
+      expect(url).not.toContain(":8080");
+      expect((await fetch(url)).status).toBe(200);
+      const { port } = new URL(url);
+      for (const file of ["api/server.ts", "agent/server.ts", "game/serve.ts"]) {
+        const failed = await promisify(execFile)(process.execPath, ["--no-warnings", file], { cwd: demo.folder, env: { PATH: process.env.PATH, PORT: port }, timeout: 30_000 }).catch((error: unknown) => error);
+        expect(failed, file).toMatchObject({ code: 1, stderr: `Port ${port} is taken by another program. Set PORT to another number.\n` });
+      }
+    } finally {
+      child.kill();
+      holder.close();
     }
   });
 

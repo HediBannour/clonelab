@@ -36,6 +36,10 @@ createServer((message, reply) => {
     reply.on("close", () => { body.destroy(); });
     body.pipe(reply);
   }).catch(() => { reply.destroy(); });
+}).on("error", (error: NodeJS.ErrnoException) => {
+  if (error.code !== "EADDRINUSE") throw error;
+  console.error(`Port ${PORT} is taken by another program. Set PORT to another number.`);
+  process.exitCode = 1;
 }).listen(PORT, HOST, () => {
   console.log(`Listening on http://${HOST}:${PORT}, with the token "${TOKEN}"`);
 });
