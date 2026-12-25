@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disk } from "../kits/agent/disk.ts";
 import { helper, newState, Run } from "../kits/agent/harness.ts";
 import { scripted } from "../kits/agent/scripted.ts";
+import { createService, memoryStore } from "../kits/agent/service.ts";
 import { findText, glob, inside, memory } from "../kits/agent/workspace.ts";
 import { AGENT_SECRETS, demoTranscript } from "../src/labs/agent/demo.ts";
 import { agentReport } from "../src/labs/agent/report.ts";
@@ -334,6 +335,32 @@ describe("the server", () => {
     return child;
   }
 
+  it("takes a stop at any moment, even while it is on its way to the waiting room", async () => {
+    // Every save is held until it is let go, so the stop comes after each of them in turn. The seventh is past the last one.
+    for (let saves = 0; saves < 8; saves++) {
+      const store = memoryStore();
+      let held: (() => void)[] | null = [];
+      const write: typeof store.write = async (id, saved) => { await new Promise<void>((resolve) => { if (held) held.push(resolve); else resolve(); }); await store.write(id, saved); };
+      const service = createService({
+        name: "Slow disk", newId: () => "one", store: { ...store, write },
+        agent: () => ({ model: scripted([{ use: [{ name: "edit", input: {} }] }]), system: "", tools: [{ name: "edit", description: "Edits.", effect: "write", input: { type: "object" }, run: () => "ok" }] }),
+      });
+      const post = (path: string, body: unknown) => service.handle(new Request(`http://localhost/api/runs${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
+      const soon = () => new Promise((resolve) => { setTimeout(resolve, 5); });
+      const started = post("", { goal: "Edit" });
+      await soon();
+      for (let i = 0; i < saves; i++) { held.shift()?.(); await soon(); }
+      expect((await post("/one/stop", {})).status).toBe(200);
+      const left = held;
+      held = null;
+      for (const go of left) go();
+      await started;
+      await soon();
+      expect(await (await service.handle(new Request("http://localhost/api/runs/one"))).json(), `after ${saves} saves`).toMatchObject({ status: "stopped" });
+      expect((await store.read("one"))?.state.status, `on the disk, after ${saves} saves`).toBe("stopped");
+    }
+  });
+
   it("serves one person on this computer, and goes on after it was killed", async () => {
     const study = await studyDemo("agent", await mkdtemp(join(root, "srv-")));
     const folder = join(study.folder, "code");
@@ -357,7 +384,8 @@ describe("the server", () => {
     first.kill("SIGKILL");
     await gone;
     await start(folder, port);
-    expect(await state()).toMatchObject({ status: "waiting", waiting: [{ name: "edit_file" }] });
+    // It may have been killed before its last words were on the disk. Then it goes back to the same question by itself.
+    expect(await until(({ status }) => status === "waiting")).toMatchObject({ waiting: [{ name: "edit_file" }] });
     // Answers are taken once, so two clicks are one.
     const call = waiting.waiting[0]?.id;
     const twice = await Promise.all([post(`/api/runs/${run.id}/decisions`, { call, allow: true }), post(`/api/runs/${run.id}/decisions`, { call, allow: true })]);

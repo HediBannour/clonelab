@@ -39,8 +39,12 @@ export function createService({ name, agent, store = memoryStore(), newId = () =
   function go(live: Live): void {
     live.going ??= (async () => {
       for await (const event of live.run.go()) void event;
-      const { state } = live.run;
-      await store.write(state.id, { state, events: live.events });
+      // An answer or a stop can come while the last state is being written. Then that one is not the last.
+      for (let kept = -1; kept !== live.run.state.seq;) {
+        const { state } = live.run;
+        await store.write(state.id, { state, events: live.events });
+        kept = state.seq;
+      }
     })().catch(() => undefined).finally(() => {
       live.going = null;
       for (const tell of live.listeners) tell();

@@ -220,10 +220,7 @@ export class Run {
       this.#going = true;
       this.#stop = new AbortController();
       this.#since = this.#clock.now();
-      void this.#work().catch((error: unknown) => {
-        const { signal } = this.#stop;
-        this.#finish(signal.aborted ? "stopped" : "failed", wordsOf(signal.aborted ? signal.reason : error));
-      }).then(() => this.#save()).catch(() => undefined).then(() => { this.#going = false; done = true; this.#wake?.(); });
+      void this.#workAndKeep().then(() => { done = true; this.#wake?.(); });
     } else done = true;
     try {
       for (;;) {
@@ -252,6 +249,18 @@ export class Run {
     this.#state.spentMs += now - this.#since;
     this.#since = now;
     await this.#options.save?.(this.state);
+  }
+
+  async #workAndKeep(): Promise<void> {
+    const { signal } = this.#stop;
+    await this.#work().catch((error: unknown) => { this.#finish(signal.aborted ? "stopped" : "failed", wordsOf(signal.aborted ? signal.reason : error)); });
+    await this.#save().catch(() => undefined);
+    // A stop can come while the run is on its way to the waiting room, where nothing looks at the signal any more.
+    if (signal.aborted && !this.finished) {
+      this.#finish("stopped", wordsOf(signal.reason));
+      await this.#save().catch(() => undefined);
+    }
+    this.#going = false;
   }
 
   async #work(): Promise<void> {

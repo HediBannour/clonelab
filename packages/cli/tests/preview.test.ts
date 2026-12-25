@@ -111,7 +111,7 @@ describe("preview", () => {
       expect(await page.locator("#panel").innerText()).toContain("GSAP itself is not");
       expect(await page.locator("#panel a").getAttribute("href")).toBe("https://gsap.com/community/standard-license/");
       await page.getByRole("button", { name: "Copy GSAP code" }).click();
-      await page.getByText("Copied").waitFor();
+      await page.getByRole("button", { name: "Copied" }).waitFor();
       // The browser hands the text over a moment later.
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("const DURATION = 0.777;");
       expect(await page.frames()[1]!.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--duration"))).toBe("777ms");
