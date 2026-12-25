@@ -17,9 +17,9 @@ npx wrangler pages project create clonelab --production-branch main
 npx wrangler pages deploy apps/dashboard/dist --project-name clonelab
 ```
 
-Cloudflare prints an address that ends with `pages.dev`. The site is made for `siteUrl`, so give it that address: open the project in the Cloudflare dashboard, then Custom domains, and add `clonelab.sillageresearch.com`. If the domain is already in the same account, the DNS record is made for you.
+Cloudflare prints an address that ends with `pages.dev`. That is `siteUrl`, the address the site is made for.
 
-To use another address, change `siteUrl`, build and deploy again: the canonical link, the sitemap, `llms.txt` and the share links follow.
+To use a domain of your own, open the project in the Cloudflare dashboard, then Custom domains, and add it. If the domain is already in the same account, the DNS record is made for you. Once it answers, change `siteUrl`, build and deploy again: the canonical link, the sitemap, `llms.txt` and the share links follow. The first address goes on working.
 
 CloneLab and the library at `libraryUrl` are two repositories and two projects. Once `libraryUrl` is set, the footer links to the library. Nothing else is shared.
 
@@ -46,7 +46,7 @@ pnpm run migrate
 pnpm run deploy                     # prints the address of the Worker
 ```
 
-Put that address in `apiBaseUrl`, then build and deploy the site again. In a browser, only the site at `siteUrl` may read the gallery. Other origins, such as the `pages.dev` address, go in `ALSO_READABLE_FROM` in `wrangler.toml`.
+Put that address in `apiBaseUrl`, then build and deploy the site again. In a browser, only the site at `siteUrl` may read the gallery. Other origins, such as a second address of the same site, go in `ALSO_READABLE_FROM` in `wrangler.toml`.
 
 ### Moderation
 

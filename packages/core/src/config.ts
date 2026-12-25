@@ -3,7 +3,7 @@ import * as z from "zod";
 const cleanUrl = z.union([z.literal(""), z.url({ protocol: /^https?$/ })]).transform((url) => url.replace(/\/+$/, ""));
 
 export const configSchema = z.object({
-  siteUrl: cleanUrl.default("https://clonelab.sillageresearch.com"),
+  siteUrl: cleanUrl.default("https://clonelab.pages.dev"),
   githubRepo: z.union([z.literal(""), z.string().regex(/^[\w.-]+\/[\w.-]+$/, 'Expected "account/name"')]).default(""),
   npmPackageName: z.string().regex(/^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/).default("clonelab"),
   apiBaseUrl: cleanUrl.default(""),
