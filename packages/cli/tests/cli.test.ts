@@ -39,18 +39,18 @@ describe("command line", () => {
 
     expect((await json(["generate", "latest", "--target", "motion", "--pattern", "tab-morph", "--name", "PlanTabs"])).value).toMatchObject({ written: ["spec.json", join("code", "motion", "PlanTabs.tsx")], kept: [] });
     expect((await clonelab(["list"])).out).toContain(value.id);
-    const exported = (await json(["publish", "latest", "--title", "Plan tabs"])).value;
+    const exported = (await json(["publish", "latest", "--title", "Plan tabs", "--export"])).value;
     expect(exported).toMatchObject({ sent: false, exported: join(folder, "publish", "item.json") });
     expect(JSON.stringify(exported.item)).not.toMatch(/shot|clonelab-cli-/);
   });
 
   it("does not send anything without a yes", async () => {
     await json(["analyze-image", "shot.png"]);
-    // Nothing listens on this port: an attempt to send would fail differently.
-    const { code, value } = await json(["publish", "latest"], { CLONELAB_API_BASE_URL: "http://127.0.0.1:9" });
+    // Nothing listens there: an attempt to send would fail differently.
+    const { code, value } = await json(["publish", "latest"]);
     expect(code).toBe(1);
     expect(value).toMatchObject({ sent: false, reason: expect.stringContaining("--yes") });
-    expect((await json(["publish", "latest", "--yes"], { CLONELAB_API_BASE_URL: "http://127.0.0.1:9" })).value.error?.message).toContain("did not answer");
+    expect((await json(["publish", "latest", "--yes"])).value.error?.message).toContain("did not answer");
   });
 
   it("reads a page without a browser, and refuses a private address by default", async () => {

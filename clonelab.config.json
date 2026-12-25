@@ -2,7 +2,7 @@
   "siteUrl": "https://clonelab.sillageresearch.com",
   "githubRepo": "HediBannour/clonelab",
   "npmPackageName": "clonelab",
-  "apiBaseUrl": "",
+  "apiBaseUrl": "https://clonelab-api.hedibannour5.workers.dev",
   "catalogUrl": "",
   "libraryUrl": ""
 }

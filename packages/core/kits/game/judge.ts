@@ -129,20 +129,23 @@ export default function judge(seen: Input): Finding[] {
   const drawn = (frames: (i: number) => number) => {
     const world = rested(level);
     let [steps, shown, took] = [0, 0, null as number | null];
-    const advance = steady(() => { if (steps < LONG) { step(world, script(steps * STEP), level, feel); if (++steps === LONG) took = shown; } });
+    const path: number[] = [];
+    const advance = steady(() => { if (steps < LONG) { step(world, script(steps * STEP), level, feel); path.push(world.x, world.y); if (++steps === LONG) took = shown; } });
     for (let i = 0; i < 20_000 && took === null; i++) { shown += frames(i); advance(frames(i)); }
     // A game that is right everywhere but plays faster on a better screen is not right.
-    return { x: world.x, y: world.y, falls: world.falls, pace: took !== null && Math.abs(took - LONG * STEP) < 0.05 };
+    return { path, falls: world.falls, pace: took !== null && Math.abs(took - LONG * STEP) < 0.05 };
   };
+  // The whole way, and not only its end: a wall brings two different runs back to the same place.
+  const alike = (one: number[], other: number[]) => one.length === other.length && one.every((value, i) => value === other[i]);
   part("Every screen", "30 to 240 pictures a second", () => {
     const one = drawn(() => 1 / 60);
-    const others = ([["30", () => 1 / 30], ["144", () => 1 / 144], ["240", () => 1 / 240], ["uneven", (i: number) => [0.004, 0.031, 0.017, 0.009][i % 4] ?? 0.016]] as const).filter(([, frames]) => { const other = drawn(frames); return !other.pace || other.x !== one.x || other.y !== one.y || other.falls !== one.falls; });
-    note("Every screen", "30 to 240 pictures a second", one.pace && !others.length, !one.pace || others.length ? `The same presses end somewhere else, or at another time, at ${others.map(([name]) => name).join(", ") || "60"}` : "The same presses end in the same place, to the last digit");
+    const others = ([["30", () => 1 / 30], ["144", () => 1 / 144], ["240", () => 1 / 240], ["uneven", (i: number) => [0.004, 0.031, 0.017, 0.009][i % 4] ?? 0.016]] as const).filter(([, frames]) => { const other = drawn(frames); return !other.pace || !alike(other.path, one.path) || other.falls !== one.falls; });
+    note("Every screen", "30 to 240 pictures a second", one.pace && !others.length, !one.pace || others.length ? `The same presses go somewhere else, or at another time, at ${others.map(([name]) => name).join(", ") || "60"}` : "The same presses take the same way, to the last digit");
   });
   part("Same presses same game", "three seconds, twice", () => {
     const [first, second] = [drawn(() => 1 / 60), drawn(() => 1 / 60)];
-    const same = first.x === second.x && first.y === second.y;
-    note("Same presses same game", "three seconds, twice", same, same ? "Two runs end in the same place, to the last digit" : "Two runs with the same presses end in two places");
+    const same = alike(first.path, second.path);
+    note("Same presses same game", "three seconds, twice", same, same ? "Two runs take the same way, to the last digit" : "Two runs with the same presses go two ways");
   });
   part("After a pause", "a minute away", () => {
     const world = rested();

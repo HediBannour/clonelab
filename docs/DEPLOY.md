@@ -46,7 +46,7 @@ pnpm run migrate
 pnpm run deploy                     # prints the address of the Worker
 ```
 
-Put that address in `apiBaseUrl`, then build and deploy the site again.
+Put that address in `apiBaseUrl`, then build and deploy the site again. In a browser, only the site at `siteUrl` may read the gallery. Other origins, such as the `pages.dev` address, go in `ALSO_READABLE_FROM` in `wrangler.toml`.
 
 ### Moderation
 

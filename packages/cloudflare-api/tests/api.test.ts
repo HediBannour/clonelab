@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { CLEAN_ROOM_NOTICE, emptyMotion, EXAMPLES, MAX_ITEM_BYTES, type PublicItem, publicItemSchema } from "@clonelab/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getPlatformProxy } from "wrangler";
+import project from "../../../clonelab.config.json" with { type: "json" };
 import worker, { type Env } from "../src/index.ts";
 import { allow, network, PER_DAY, PER_VISITOR_HOUR } from "../src/rate-limit.ts";
 
@@ -94,6 +95,7 @@ describe("what is refused", () => {
 
   it("answers other methods and paths, and never shows an internal error", async () => {
     expect((await ask("/api/items", { method: "DELETE" })).status).toBe(405);
+    expect((await worker.fetch(new Request("https://api.test/api/items", { method: "HEAD" }), env)).status).toBe(200);
     expect((await ask("/api/items", { method: "OPTIONS" })).headers.get("access-control-allow-origin")).toBeNull();
     expect((await ask("/nothing")).status).toBe(404);
     expect((await ask("/api/items/..%2f..%2f")).status).toBe(404);
@@ -101,9 +103,18 @@ describe("what is refused", () => {
     expect(broken).toMatchObject({ status: 500, body: { error: "Something went wrong. Try again later." } });
   });
 
-  it("lets browsers read, not write", async () => {
-    expect((await ask("/api/items")).headers.get("access-control-allow-origin")).toBe("*");
-    expect((await post(item(), { using: open() })).headers.get("access-control-allow-origin")).toBeNull();
+  it("lets the pages of the site read, and nobody write from a browser", async () => {
+    const from = async (origin: string, path = "/api/items", using = env) => (await ask(path, { headers: { origin } }, using)).headers;
+    const also = { ...env, ALSO_READABLE_FROM: "https://one.test  https://two.test/" };
+    for (const origin of [project.siteUrl, "https://one.test", "https://two.test"]) for (const path of ["/api/items", "/api/items/000000000000"]) {
+      expect((await from(origin, path, also)).get("access-control-allow-origin")).toBe(origin);
+    }
+    for (const origin of ["https://evil.test", "null", `${project.siteUrl}.evil.test`, "http://one.test", "https://sub.one.test"]) {
+      const headers = await from(origin, "/api/items", also);
+      expect([headers.get("access-control-allow-origin"), headers.get("vary")]).toEqual([null, "origin"]);
+    }
+    expect((await from("https://one.test", "/api/items", { ...env, ALSO_READABLE_FROM: "" })).get("access-control-allow-origin")).toBeNull();
+    expect((await post(item(), { using: open(), headers: { origin: project.siteUrl } })).headers.get("access-control-allow-origin")).toBeNull();
   });
 });
 

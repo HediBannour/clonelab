@@ -7,11 +7,13 @@ send_metrics = false
 # New items wait for a maintainer. Set to "true" to show them at once.
 [vars]
 AUTO_APPROVE = "false"
+# The site at siteUrl (clonelab.config.json) may always read the gallery. These may too, with a space between them.
+ALSO_READABLE_FROM = "https://clonelab.pages.dev"
 
 # Create the database with: npx wrangler d1 create clonelab
-# Then replace this placeholder with the id it prints. It is an identifier, not a secret.
+# Then put the id it prints here, in place of this one. It is an identifier, not a secret.
 [[d1_databases]]
 binding = "DB"
 database_name = "clonelab"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "c7bf0946-a2d4-406e-b4c3-5ac7b6ab80a0"
 migrations_dir = "migrations"

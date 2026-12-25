@@ -1,9 +1,10 @@
 import { containsSensitive, itemSummarySchema, MAX_ITEM_BYTES, publicItemSchema } from "@clonelab/core";
 import type { D1Database } from "@cloudflare/workers-types";
 import * as z from "zod";
+import project from "../../../clonelab.config.json";
 import { allow, sha256 } from "./rate-limit.ts";
 
-export interface Env { DB: D1Database; AUTO_APPROVE?: string }
+export interface Env { DB: D1Database; AUTO_APPROVE?: string; /** Origins that may read the gallery besides the site, with a space between them. */ ALSO_READABLE_FROM?: string }
 
 const HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -11,8 +12,16 @@ const HEADERS = {
   "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
   "referrer-policy": "no-referrer",
 };
-// Anyone may read the gallery from a browser. Writing is for the command line, so POST gets no CORS header at all.
-const READABLE = { "access-control-allow-origin": "*", "cache-control": "public, max-age=60" };
+/**
+ * In a browser, only the pages of the site may read the gallery. This keeps other sites from living off it. It is not a secret:
+ * everything here is public. Writing is for the command line, so POST gets no CORS header at all.
+ */
+function readable(request: Request, env: Env): Record<string, string> {
+  const origin = request.headers.get("origin");
+  const allowed = [project.siteUrl, ...(env.ALSO_READABLE_FROM ?? "").split(/\s+/)].filter(Boolean).map((url) => new URL(url).origin);
+  // Vary: an answer kept for one origin must not be given to another.
+  return { "cache-control": "public, max-age=60", vary: "origin", ...(origin && allowed.includes(origin) ? { "access-control-allow-origin": origin } : {}) };
+}
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { ...HEADERS, "cache-control": "no-store", ...headers } });
 const problem = (status: number, error: string, headers?: Record<string, string>) => json(status, { error }, headers);
@@ -24,7 +33,8 @@ const cursorSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}T[\d:.]{8,12}Z_[a-z0-9]
 interface Row { id: string; title: string; source: string; pattern: string; created_at: string }
 const summary = ({ created_at, ...row }: Row) => itemSummarySchema.parse({ ...row, createdAt: created_at });
 
-async function list({ DB }: Env, url: URL): Promise<Response> {
+async function list(env: Env, request: Request, url: URL): Promise<Response> {
+  const { DB } = env;
   const wanted = url.searchParams.get("cursor");
   const cursor = wanted === null ? null : cursorSchema.safeParse(wanted);
   if (cursor && !cursor.success) return problem(400, "This cursor is not valid.");
@@ -35,13 +45,13 @@ async function list({ DB }: Env, url: URL): Promise<Response> {
   const { results } = await query.all<Row>();
   const page = results.slice(0, PAGE_SIZE);
   const last = page.at(-1);
-  return json(200, { items: page.map(summary), next: results.length > PAGE_SIZE && last ? `${last.created_at}_${last.id}` : null }, READABLE);
+  return json(200, { items: page.map(summary), next: results.length > PAGE_SIZE && last ? `${last.created_at}_${last.id}` : null }, readable(request, env));
 }
 
-async function read({ DB }: Env, id: string): Promise<Response> {
-  const row = ID.test(id) ? await DB.prepare("SELECT data, created_at FROM items WHERE id = ? AND status = 'approved'").bind(id).first<{ data: string; created_at: string }>() : null;
-  if (!row) return problem(404, "There is no such item.", READABLE);
-  return json(200, { id, createdAt: row.created_at, ...(JSON.parse(row.data) as object) }, READABLE);
+async function read(env: Env, request: Request, id: string): Promise<Response> {
+  const row = ID.test(id) ? await env.DB.prepare("SELECT data, created_at FROM items WHERE id = ? AND status = 'approved'").bind(id).first<{ data: string; created_at: string }>() : null;
+  if (!row) return problem(404, "There is no such item.", readable(request, env));
+  return json(200, { id, createdAt: row.created_at, ...(JSON.parse(row.data) as object) }, readable(request, env));
 }
 
 /** Stops reading as soon as the limit is passed, whatever the request claims about its size. */
@@ -100,12 +110,14 @@ async function create(env: Env, request: Request, now: Date): Promise<Response> 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    // HEAD is a GET without its body, and the platform leaves the body out.
+    const reads = request.method === "GET" || request.method === "HEAD";
     const id = /^\/api\/items\/([^/]+)$/.exec(url.pathname)?.[1];
     try {
-      if (url.pathname === "/api/items" && request.method === "GET") return await list(env, url);
+      if (url.pathname === "/api/items" && reads) return await list(env, request, url);
       if (url.pathname === "/api/items" && request.method === "POST") return await create(env, request, new Date());
-      if (id && request.method === "GET") return await read(env, id);
-      if (url.pathname === "/api/items" || id) return problem(405, "This method is not available here.", { allow: id ? "GET" : "GET, POST" });
+      if (id && reads) return await read(env, request, id);
+      if (url.pathname === "/api/items" || id) return problem(405, "This method is not available here.", { allow: id ? "GET, HEAD" : "GET, HEAD, POST" });
       return problem(404, "CloneLab gallery API. See /api/items.");
     } catch (error) {
       console.error(error);

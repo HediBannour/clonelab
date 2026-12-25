@@ -22,8 +22,8 @@ export async function startWorkspace(): Promise<Workspace> {
   const dir = await mkdtemp(join(tmpdir(), "clonelab-cli-"));
   await Promise.all(["work", "home/.cursor", "home/.codex"].map((name) => mkdir(join(dir, name), { recursive: true })));
   await writeFile(join(dir, "work", "shot.png"), toPng(draw(1000, 600, "#101418", pageShapes())));
-  // No PATH to claude or codex, on purpose.
-  const env = { PATH: "/usr/bin-none", HOME: join(dir, "home"), USERPROFILE: join(dir, "home"), CODEX_HOME: join(dir, "home", ".codex"), NO_COLOR: "1", CLONELAB_NO_BROWSER: "1" };
+  // No PATH to claude or codex, on purpose. Nothing listens at the address of the gallery, so a test can never fill the real one.
+  const env = { PATH: "/usr/bin-none", HOME: join(dir, "home"), USERPROFILE: join(dir, "home"), CODEX_HOME: join(dir, "home", ".codex"), NO_COLOR: "1", CLONELAB_NO_BROWSER: "1", CLONELAB_API_BASE_URL: "http://127.0.0.1:9" };
   const clonelab: Workspace["clonelab"] = (args, extra = {}) => new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ["--no-warnings", CLI, ...args], { cwd: join(dir, "work"), env: { ...env, ...extra }, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";

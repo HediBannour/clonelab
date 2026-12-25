@@ -6,7 +6,7 @@
   "type": "module",
   "description": "Optional community gallery API: Cloudflare Worker + D1, free tier.",
   "scripts": {
-    "dev": "wrangler d1 migrations apply clonelab --local && wrangler dev",
+    "dev": "wrangler d1 migrations apply clonelab --local && wrangler dev --var ALSO_READABLE_FROM:http://localhost:5173",
     "build": "wrangler deploy --dry-run --outdir dist",
     "deploy": "wrangler deploy",
     "migrate": "wrangler d1 migrations apply clonelab --remote",

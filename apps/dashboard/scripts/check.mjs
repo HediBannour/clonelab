@@ -4,7 +4,7 @@ import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { EXAMPLES } from "@clonelab/core";
+import { CLEAN_ROOM_NOTICE, emptyMotion, EXAMPLES, publicItemSchema } from "@clonelab/core";
 import { openBrowser } from "@clonelab/core/node";
 
 const config = JSON.parse(await readFile(new URL("../../../clonelab.config.json", import.meta.url), "utf8"));
@@ -35,11 +35,21 @@ const failures = [];
 let checks = 0;
 const expect = (what, ok, detail = "") => { checks++; if (!ok) failures.push(`${what}${detail ? `: ${detail}` : ""}`); };
 
+// The gallery answers from here, so that a check never reads or fills the real one.
+const { storyboard: _, ...motion } = emptyMotion();
+const shared = { id: "000000000001", createdAt: "2026-01-02T03:04:05.000Z", ...publicItemSchema.parse({ title: "A drawer that somebody shared", source: "video", notice: CLEAN_ROOM_NOTICE, license: "MIT", pattern: EXAMPLES[1].spec.pattern, spec: EXAMPLES[1].spec, tokens: { colors: [], contrast: [], spacing: [], radii: [], borders: [], shadows: [], breakpoints: [] }, sections: [], motion }) };
+const { id, title, source, pattern, createdAt } = shared;
+const GALLERY = { "/api/items": { items: [{ id, title, source, pattern, createdAt }], next: null }, [`/api/items/${id}`]: shared };
+
 /** Every page is opened in a new context. Any complaint of the browser is a failure. */
 async function visit(path, options, act) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], ...options });
   // GitHub is not part of what is checked, and limits how often one address may ask.
   await context.route("https://api.github.com/**", (route) => route.fulfill({ json: { stargazers_count: 1234 }, headers: { "access-control-allow-origin": "*" } }));
+  if (config.apiBaseUrl) await context.route(`${config.apiBaseUrl}/**`, (route) => {
+    const body = GALLERY[new URL(route.request().url()).pathname];
+    return route.fulfill({ status: body ? 200 : 404, json: body ?? { error: "There is no such item." }, headers: { "access-control-allow-origin": "*" } });
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
   const name = `${path} at ${page.viewportSize().width}${options.reducedMotion ? ", less motion" : ""}`;
@@ -173,6 +183,16 @@ const jobs = [
     expect("a community frame starts from valid settings only", said === 2, String(said));
   }),
   ...[phone, small].map((options) => () => visit("/", options, heading)),
+  ...(config.apiBaseUrl ? [() => visit("/community", {}, async (page) => {
+    await page.getByRole("link", { name: shared.title }).click();
+    await page.getByRole("heading", { level: 1, name: shared.title }).waitFor();
+    const theirs = page.frameLocator(".shared iframe");
+    await theirs.locator("body button").first().waitFor();
+    await page.getByRole("button", { name: "Copy code" }).click();
+    await page.getByText("Copied").first().waitFor();
+    await page.waitForTimeout(150);
+    expect("a shared item opens, runs and gives its code", (await page.evaluate(() => navigator.clipboard.readText())).includes("clean-room reconstruction"));
+  })] : []),
   ...["/community", "/nothing-here"].map((path) => () => visit(path, phone, heading)),
   ...examples.map((path) => () => visit(path, {}, async (page, name) => {
     for (const stack of STACKS) {

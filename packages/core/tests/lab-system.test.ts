@@ -304,7 +304,8 @@ describe.skipIf(!browser)("the living page", () => {
     const seam = page.getByRole("slider", { name: "Where the dark theme begins" });
     await seam.focus();
     await page.keyboard.press("Home");
-    expect(await twin.evaluate((one) => getComputedStyle(one).clipPath)).toMatch(/inset\(0px 0px 0px 0%\)/);
+    // The dark half is drawn again after each change: for a moment, the one that was found is no longer in the page.
+    await expect.poll(() => twin.evaluate((one) => getComputedStyle(one).clipPath)).toMatch(/inset\(0px 0px 0px 0%\)/);
     expect(errors).toEqual([]);
     await page.close();
   });
