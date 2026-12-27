@@ -7,7 +7,7 @@ const config = resolveConfig(JSON.parse(await read("clonelab.config.json")), pro
 const cli = JSON.parse(await read("packages/cli/package.json"));
 const missing = [];
 if (cli.name !== config.npmPackageName) missing.push(`packages/cli/package.json is named "${cli.name}" but npmPackageName is "${config.npmPackageName}".`);
-const shown = { siteUrl: config.siteUrl, githubRepo: config.githubRepo || "(none: the site shows Star, without a number)", npmPackageName: `${config.npmPackageName} ${cli.version}`, apiBaseUrl: config.apiBaseUrl || "(none: official examples only)", catalogUrl: config.catalogUrl || "(none: match uses its built-in list)", libraryUrl: config.libraryUrl || "(none: the site names no other site)" };
+const shown = { siteUrl: config.siteUrl, githubRepo: config.githubRepo || "(none: the site shows Star, without a number)", npmPackageName: `${config.npmPackageName} ${cli.version}`, apiBaseUrl: config.apiBaseUrl || "(none: official examples only)", catalogUrl: config.catalogUrl || "(none: match uses its built-in list)", libraryUrl: config.libraryUrl || "(none: the site names no other site)", xAccount: config.xAccount || "(none)", contactEmail: config.contactEmail || "(none)" };
 for (const [name, value] of Object.entries(shown)) console.log(`${name.padEnd(15)} ${value}`);
 
 if (process.argv.includes("--release")) {

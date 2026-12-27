@@ -13,11 +13,14 @@ export { pathOf, site };
 const studies = import.meta.glob<LabData>("./generated/labs/*.json", { import: "default", eager: true });
 const studyOf = (id: string) => studies[`./generated/labs/${id}.json`] ?? null;
 
+/** Cloudflare hides the addresses it finds in a page, and React would then find another page than the one it wrote. These comments tell it not to. */
+const keepAddress = (html: string) => html.replace(/<a href="mailto:[^"]*">[^<]*<\/a>/g, "<!--email_off-->$&<!--/email_off-->");
+
 /** Fills the template: content is in the page before any script runs, for readers, search engines and agents. */
 export function render(template: string, page: Page): string {
   const code = page.kind === "example" ? (highlighted as Record<string, Record<Stack, Highlighted>>)[page.slug] : undefined;
   const data = page.kind === "lab" ? studyOf(page.id) : null;
-  const app = renderToString(<StrictMode><App page={page} highlighted={code ?? {}} data={data} /></StrictMode>);
+  const app = keepAddress(renderToString(<StrictMode><App page={page} highlighted={code ?? {}} data={data} /></StrictMode>));
   const study = data ? `\n  <script type="application/json" id="study">${inScript(data)}</script>` : "";
   return template.replace("<!--head-->", () => head(page)).replace('<div id="root"><!--app--></div>', () => `<div id="root" data-page="${serialize(page)}">${app}</div>${study}`);
 }

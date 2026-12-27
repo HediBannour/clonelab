@@ -23,7 +23,7 @@ pnpm build && pnpm check:site
 ## Rules
 
 1. **Clean-room.** Never paste code, text, logos, icons or images from someone else's product, in code, tests or fixtures. Describe the behaviour and write it yourself. Test pages, recordings, conversations and sounds are made by the tests.
-2. **Nothing personal.** No local path, email, key or real account name. `pnpm audit:privacy` checks this.
+2. **Nothing personal.** No local path, email, key or real account name, except the contact in `clonelab.config.json`. `pnpm audit:privacy` checks this.
 3. **Prove it.** A fix comes with a test that fails without it. A measurement comes with a known truth to compare to.
 4. **Honest output.** When CloneLab is not sure, it says so. Do not hide a limit to make a result look better.
 5. **Few dependencies.** Explain why a new one is worth it, and check its licence.

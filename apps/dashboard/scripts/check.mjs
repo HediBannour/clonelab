@@ -138,6 +138,11 @@ const jobs = [
     expect("filters the examples", (await page.locator(".card").count()) < examples.length);
 
     if (config.libraryUrl) expect("names the library it belongs to, once", (await page.locator(`a[href^="${config.libraryUrl}"]`).count()) === 1);
+    if (config.xAccount) expect("links to the X account, once", (await page.locator(`a[href="https://x.com/${config.xAccount}"]`).count()) === 1);
+    if (config.contactEmail) {
+      expect("gives the address to write to, once", (await page.locator(`a[href="mailto:${config.contactEmail}"]`).count()) === 1);
+      expect("asks Cloudflare to leave that address alone", (await readFile(join(dist, "index.html"), "utf8")).includes(`<!--email_off--><a href="mailto:${config.contactEmail}">`));
+    }
     const button = page.locator(".top").getByRole("button", { name: "Try MCP" });
     await button.focus();
     await page.keyboard.press("Enter");

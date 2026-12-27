@@ -20,6 +20,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <li><a href="/llms.txt">llms.txt</a></li>
           {site.githubRepo && <li><a href={`https://github.com/${site.githubRepo}`}>Source code</a></li>}
           {site.githubRepo && <li><a href={`https://github.com/${site.githubRepo}/blob/main/SECURITY.md`}>Security and clean-room policy</a></li>}
+          {site.xAccount && <li><a href={`https://x.com/${site.xAccount}`}>{`@${site.xAccount} on X`}</a></li>}
+          {site.contactEmail && <li><a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></li>}
         </ul>
         {site.libraryUrl && <p>Part of the library at <a href={site.libraryUrl}>{new URL(site.libraryUrl).host}</a>.</p>}
         <p>Not affiliated with Anthropic, OpenAI, Cursor, X or any product you study. Their names belong to them.</p>

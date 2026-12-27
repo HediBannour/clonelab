@@ -4,7 +4,7 @@ Everything here fits in free plans. Nothing below runs by itself: each command i
 
 ## Before you start
 
-1. Set `githubRepo` in `clonelab.config.json`, and `siteUrl` if you do not use the default.
+1. Set `githubRepo` in `clonelab.config.json`, and `siteUrl` if you do not use the default. Put your own `xAccount` and `contactEmail`, or leave them empty.
 2. Run `pnpm check:release`. It lists what is still missing.
 3. Run `pnpm verify`. It must end with "Everything passed".
 

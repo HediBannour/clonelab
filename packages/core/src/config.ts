@@ -11,6 +11,9 @@ export const configSchema = z.object({
   catalogUrl: cleanUrl.default(""),
   /** A site that this one belongs to, named once at the bottom of each page. Empty: nothing is shown. */
   libraryUrl: cleanUrl.default(""),
+  /** Where to write to the person who runs this copy, at the bottom of each page. Empty: nothing is shown. */
+  xAccount: z.union([z.literal(""), z.string().regex(/^\w{1,15}$/, "Expected an account name, without @")]).default(""),
+  contactEmail: z.union([z.literal(""), z.email()]).default(""),
 });
 
 export type CloneLabConfig = z.infer<typeof configSchema>;

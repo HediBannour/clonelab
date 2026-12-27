@@ -211,6 +211,12 @@ The addresses and names live in one file, [`clonelab.config.json`](clonelab.conf
 | `npmPackageName` | The name in every command | |
 | `apiBaseUrl` | Address of the gallery | Official examples only, `publish` writes a file |
 | `catalogUrl` | Address of an `llms.txt` that lists your own components, read by `match` | `match` uses its built-in list only |
+| `xAccount` | Your X account, without `@`, in the footer of the site | No link |
+| `contactEmail` | The address to write to, in the footer of the site. `pnpm audit:privacy` accepts no other | No link |
+
+## Contact
+
+[@BannourHedi on X](https://x.com/BannourHedi), or [hello@sillageresearch.com](mailto:hello@sillageresearch.com).
 
 ## Licence and thanks
 

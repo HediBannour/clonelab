@@ -4,5 +4,7 @@
   "npmPackageName": "clonelab-agents",
   "apiBaseUrl": "https://api.clonelab.sillageresearch.com",
   "catalogUrl": "",
-  "libraryUrl": ""
+  "libraryUrl": "",
+  "xAccount": "BannourHedi",
+  "contactEmail": "hello@sillageresearch.com"
 }

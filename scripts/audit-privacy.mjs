@@ -27,12 +27,15 @@ const EMAIL = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,
 
 // The person running the check is never written in this file: their names come from their own computer.
 // The address of the public repository can hold one of them: that address is allowed, the name alone is not.
-const { githubRepo = "" } = JSON.parse(readFileSync(join(root, "clonelab.config.json"), "utf8"));
+const { githubRepo = "", contactEmail = "" } = JSON.parse(readFileSync(join(root, "clonelab.config.json"), "utf8"));
 const [owner, repo] = githubRepo.toLowerCase().split("/");
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const own = [["your user name", userInfo().username], ["your git name", git("config", "user.name").trim()], ["your git email", git("config", "user.email").trim()]]
   .filter(([, value]) => value.length >= 4 && !["root", "runner"].includes(value.toLowerCase()))
   .map(([label, value]) => [label, new RegExp(`(?<![A-Za-z0-9])${escape(value)}(?![A-Za-z0-9]${repo && value.toLowerCase() === owner ? `|/${escape(repo)}(?![A-Za-z0-9_-])` : ""})`, "gi")]);
+
+// The address people may write to is public on purpose. No other one is, and it counts only word for word.
+const open = contactEmail && new RegExp(`(?<![A-Za-z0-9._%+-])${escape(contactEmail)}(?![A-Za-z0-9-]|\\.[A-Za-z0-9])`, "gi");
 
 const found = [];
 let read = 0;
@@ -42,7 +45,8 @@ for (const file of files) {
   const buffer = readFileSync(join(root, file));
   read++;
   // Pictures and fonts can hold names and paths too, so they are searched as well, as plain bytes.
-  const text = buffer.toString(buffer.includes(0) ? "latin1" : "utf8");
+  const whole = buffer.toString(buffer.includes(0) ? "latin1" : "utf8");
+  const text = open ? whole.replace(open, (address) => " ".repeat(address.length)) : whole;
   const lineAt = (index) => text.slice(0, index).split("\n").length;
   for (const [label, pattern] of [...RULES, ...own]) for (const match of text.matchAll(pattern)) found.push([file, lineAt(match.index), label]);
   if (buffer.includes(0)) continue;

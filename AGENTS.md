@@ -27,7 +27,7 @@ Rebuild behaviour, never source code, prompts, text, logos, images or audio. Kee
 - Never write generated files by hand: `apps/dashboard/frames`, `apps/dashboard/public/frames`, `apps/dashboard/src/generated`, `packages/cli/README.md`, `packages/cli/LICENSE`, `packages/core/src/labs/kits.ts`.
 - The programs that studies are made of live in `packages/core/kits`. After a change, run `pnpm --filter @clonelab/core embed`. Read `docs/ARCHITECTURE.md` before you touch a lab.
 - Addresses and names come from `clonelab.config.json`. Do not hard-code them.
-- No local path, email or key in any file. No code or picture taken from another product, tests included.
+- No local path, email or key in any file, except `contactEmail`. No code or picture taken from another product, tests included.
 - `packages/core/src/light.ts` is what the site loads first. Do not import zod or the generators there.
 - `apps/dashboard/src/scores.json` and `lab-scores.json` hold the `verify` score of each example, with a hash of the code it was given to. After a change to a generator or a kit, run `pnpm --filter @clonelab/dashboard scores`.
 - `packages/core/src/curve-editor.ts` is one self-contained function: the command line sends its source to the preview page, so it cannot use anything from outside itself.
