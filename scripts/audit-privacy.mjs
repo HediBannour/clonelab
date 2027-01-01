@@ -26,13 +26,16 @@ const RULES = [
 const EMAIL = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})\b/g;
 
 // The person running the check is never written in this file: their names come from their own computer.
-// The address of the public repository can hold one of them: that address is allowed, the name alone is not.
-const { githubRepo = "", contactEmail = "" } = JSON.parse(readFileSync(join(root, "clonelab.config.json"), "utf8"));
-const [owner, repo] = githubRepo.toLowerCase().split("/");
+// The addresses of the public repositories can hold one of them: those addresses are allowed, the name alone is not.
+const { githubRepo = "", otherRepos = [], contactEmail = "" } = JSON.parse(readFileSync(join(root, "clonelab.config.json"), "utf8"));
+const repositories = [githubRepo, ...otherRepos].map((address) => address.toLowerCase().split("/"));
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const own = [["your user name", userInfo().username], ["your git name", git("config", "user.name").trim()], ["your git email", git("config", "user.email").trim()]]
   .filter(([, value]) => value.length >= 4 && !["root", "runner"].includes(value.toLowerCase()))
-  .map(([label, value]) => [label, new RegExp(`(?<![A-Za-z0-9])${escape(value)}(?![A-Za-z0-9]${repo && value.toLowerCase() === owner ? `|/${escape(repo)}(?![A-Za-z0-9_-])` : ""})`, "gi")]);
+  .map(([label, value]) => {
+    const names = repositories.filter(([owner, name]) => name && owner === value.toLowerCase()).map(([, name]) => `|/${escape(name)}(?![A-Za-z0-9_-])`);
+    return [label, new RegExp(`(?<![A-Za-z0-9])${escape(value)}(?![A-Za-z0-9]${names.join("")})`, "gi")];
+  });
 
 // The address people may write to is public on purpose. No other one is, and it counts only word for word.
 const open = contactEmail && new RegExp(`(?<![A-Za-z0-9._%+-])${escape(contactEmail)}(?![A-Za-z0-9-]|\\.[A-Za-z0-9])`, "gi");

@@ -6,5 +6,6 @@
   "catalogUrl": "",
   "libraryUrl": "",
   "xAccount": "BannourHedi",
-  "contactEmail": "hello@sillageresearch.com"
+  "contactEmail": "hello@sillageresearch.com",
+  "otherRepos": ["HediBannour/movepedia", "HediBannour/sillage-research"]
 }
