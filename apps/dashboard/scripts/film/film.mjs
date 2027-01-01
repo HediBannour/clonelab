@@ -1,4 +1,4 @@
-// Makes the pictures of docs/media: the film, the moving picture of the README, and the stills.
+// Makes the pictures of docs/media: the film, the moving pictures of the README, and the stills.
 // Nothing is acted. The pages are the ones that CloneLab writes, used with a real pointer, and the numbers come from
 // src/generated. Time stands still between two pictures, so the film is smooth on any computer.
 //   node scripts/film/film.mjs              everything, in a few minutes
@@ -268,9 +268,12 @@ async function join() {
   // The large one is to post. The small one goes with the repository, where no file is over 5 MB.
   const whole = (size, crf, path) => ffmpeg(["-f", "concat", "-i", `${WORK}list.txt`, "-i", `${WORK}track.wav`, "-pix_fmt", "yuv420p", ...(size ? ["-vf", `scale=${size}:-2:flags=lanczos`] : []), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:v", "libx264", "-preset", "slow", "-crf", String(crf), "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-shortest", path]).done;
   await Promise.all([whole(null, 17, `${WORK}clonelab-1080p.mp4`), whole(1440, 23, `${MEDIA}clonelab.mp4`)]);
-  const cuts = [["game", 1.6, 5.6], ["api", 1.6, 4.2], ["agent", 4.4, 8.4], ["system", 1.7, 7.2]];
-  const inputs = cuts.flatMap(([id, from, to]) => ["-ss", String(from), "-to", String(to), "-i", `${WORK}${id}.mp4`]);
-  await ffmpeg([...inputs, "-filter_complex", `${cuts.map((_, i) => `[${i}:v]`).join("")}concat=n=${cuts.length}:v=1,fps=12.5,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, `${MEDIA}clonelab.gif`]).done;
+  // The last picture of a loop can stay a little longer, to be read.
+  const moving = (cuts, path, stay = 0) => ffmpeg([...cuts.flatMap(([id, from, to]) => ["-ss", String(from), "-to", String(to), "-i", `${WORK}${id}.mp4`]), "-filter_complex", `${cuts.map((_, i) => `[${i}:v]`).join("")}concat=n=${cuts.length}:v=1,tpad=stop_mode=clone:stop_duration=${stay},fps=12.5,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, path]).done;
+  await Promise.all([
+    moving([["game", 1.6, 5.6], ["api", 1.6, 4.2], ["agent", 4.4, 8.4], ["system", 1.7, 7.2]], `${MEDIA}clonelab.gif`),
+    moving([["api", 0.45, SCENES.api.seconds]], `${MEDIA}api.gif`, 1.5),
+  ]);
   await Promise.all(about.filter(({ id }) => !SCENES[id].card).map(({ id }) => copyFile(`${WORK}${id}.png`, `${MEDIA}${id}.png`)));
   console.log(`Wrote docs/media, and .film/clonelab-1080p.mp4 to post: ${Math.round(total)} s`);
 }

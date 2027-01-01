@@ -1,8 +1,34 @@
 # CloneLab
 
+**One HAR file in. OpenAPI spec, typed client and mock server out.**
+
+Use a web app with the Network tab of your browser open, save the recording as a HAR file, and give it to CloneLab. It works out how the API behaves, writes original MIT code, runs it and scores it. All on your computer.
+
+[![A recording of the network goes in. A backend that answers comes out, with a score of 100 out of 100.](docs/media/api.gif)](https://clonelab.sillageresearch.com/labs/api)
+
+```bash
+npx clonelab-agents analyze product.har
+```
+
+| You get | What it is |
+| --- | --- |
+| `openapi.json` | The contract, in OpenAPI 3.1 |
+| `client.ts` | A typed client, with retries, pages and streams |
+| `server.ts` | A mock server with invented data in memory: `node server.ts` |
+| `contract.test.ts` | Tests that try any server the way the original was used |
+| `evidence.md` | What was seen, what was worked out, and what nobody knows yet |
+
+Tokens, names and messages are dropped while the recording is read. They reach neither the report nor the code. No recording at hand? `npx clonelab-agents demo api` studies an invented one.
+
+To let your agent do it, connect Claude Code, Claude Desktop, Cursor and Codex once, with `npx clonelab-agents setup`. Then ask, in your own words:
+
+> Use CloneLab to study ~/Downloads/product.har, and give me a typed client and a backend for my tests.
+
+## Not only APIs
+
 **Rebuild any software from the outside. Get clean MIT code.**
 
-Show your agent a page, a recording of the network, a conversation with another agent, a game or a sound. CloneLab works out how it behaves, writes original code, runs it, and scores it. All on your computer.
+Show your agent a page, a conversation with another agent, a game or a sound. CloneLab works out how it behaves, writes original code, runs it, and scores it.
 
 ![Four things are shown to CloneLab, and four programs come out: a game, a backend, an agent and a design system.](docs/media/clonelab.gif)
 
@@ -10,14 +36,10 @@ Every product in this picture is invented, and everything on the screen is real 
 
 ```bash
 npx clonelab-agents demo all     # see it work: no network, no key, nothing to install
-npx clonelab-agents setup        # connect Claude Code, Claude Desktop, Cursor and Codex
+npx clonelab-agents setup        # connect your agents
 ```
 
 The package is called `clonelab-agents`. If you install it with `npm install -g clonelab-agents`, the command is `clonelab`.
-
-Then ask your agent, in your own words:
-
-> Use CloneLab to study ~/Downloads/product.har, and give me a typed client and a backend for my tests.
 
 ## What you can show, and what you get
 
@@ -213,10 +235,16 @@ The addresses and names live in one file, [`clonelab.config.json`](clonelab.conf
 | `catalogUrl` | Address of an `llms.txt` that lists your own components, read by `match` | `match` uses its built-in list only |
 | `xAccount` | Your X account, without `@`, in the footer of the site | No link |
 | `contactEmail` | The address to write to, in the footer of the site. `pnpm audit:privacy` accepts no other | No link |
+| `otherRepos` | Other projects of the same author, as `account/name`. `pnpm audit:privacy` accepts these addresses in the texts | No other address is accepted |
 
 ## Contact
 
 [@BannourHedi on X](https://x.com/BannourHedi), or [hello@sillageresearch.com](mailto:hello@sillageresearch.com).
+
+## From the same author
+
+- [Movepedia](https://github.com/HediBannour/movepedia): 2,000 exercises in 3D, free to use in your app.
+- [Sillage Research](https://github.com/HediBannour/sillage-research): free React components, WebGL effects and 100 SaaS sites to copy.
 
 ## Licence and thanks
 
