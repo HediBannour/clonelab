@@ -1,0 +1,12 @@
+{
+  "name": "clonelab",
+  "interface": { "displayName": "CloneLab" },
+  "plugins": [
+    {
+      "name": "clonelab",
+      "source": { "source": "local", "path": "./plugins/clonelab" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

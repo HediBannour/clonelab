@@ -1,0 +1,12 @@
+{
+  "name": "clonelab",
+  "description": "The CloneLab plugin: show an API, a page, an agent, a game, sounds or a design system, and get original MIT code that runs.",
+  "owner": { "name": "CloneLab" },
+  "plugins": [
+    {
+      "name": "clonelab",
+      "source": "./plugins/clonelab",
+      "description": "A HAR file in, an OpenAPI spec, a typed client and a mock server out. Also interfaces, agents, games, sounds and design systems."
+    }
+  ]
+}

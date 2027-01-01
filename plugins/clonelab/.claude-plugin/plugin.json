@@ -1,0 +1,14 @@
+{
+  "name": "clonelab",
+  "displayName": "CloneLab",
+  "version": "0.1.2",
+  "description": "Rebuild software from the outside, as original MIT code: a HAR file becomes an OpenAPI spec, a typed client and a mock server, and a page, an agent, a game, sounds or a design system becomes a program that runs and gets a score.",
+  "author": { "name": "CloneLab", "url": "https://clonelab.sillageresearch.com" },
+  "homepage": "https://clonelab.sillageresearch.com",
+  "repository": "https://github.com/HediBannour/clonelab",
+  "license": "MIT",
+  "keywords": ["har", "openapi", "mock-server", "typed-client", "reverse-engineering", "clean-room", "mcp", "animation", "design-tokens"],
+  "mcpServers": {
+    "clonelab": { "command": "npx", "args": ["-y", "clonelab-agents", "mcp"] }
+  }
+}

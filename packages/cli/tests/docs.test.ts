@@ -22,7 +22,7 @@ it.each(pages)("%s only points to files that exist", async (page) => {
 });
 
 it("every command to copy uses the name that is on npm", async () => {
-  const words = (await Promise.all(["README.md", "AGENTS.md", "docs/DEPLOY.md"].map(text))).join("\n");
+  const words = (await Promise.all(["README.md", "README.zh-CN.md", "AGENTS.md", "docs/DEPLOY.md", "plugins/clonelab/skills/clonelab/SKILL.md"].map(text))).join("\n");
   const names = [...words.matchAll(/\bnpx (?:-y )?([@/\w-]*clonelab[\w-]*)|"-y", "([^"]+)"|npm install -g (\S+[\w-])/g)].map(([, a, b, c]) => a ?? b ?? c);
   expect(names.length).toBeGreaterThan(20);
   expect([...new Set(names)]).toEqual([npmPackageName]);

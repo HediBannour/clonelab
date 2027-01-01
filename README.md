@@ -2,7 +2,7 @@
 
 **One HAR file in. OpenAPI spec, typed client and mock server out.**
 
-Use a web app with the Network tab of your browser open, save the recording as a HAR file, and give it to CloneLab. It works out how the API behaves, writes original MIT code, runs it and scores it. All on your computer.
+Use a web app with the Network tab of your browser open, save the recording as a HAR file, and give it to CloneLab. It works out how the API behaves, writes original MIT code, runs it and scores it. All on your computer. [中文](README.zh-CN.md)
 
 [![A recording of the network goes in. A backend that answers comes out, with a score of 100 out of 100.](docs/media/api.gif)](https://clonelab.sillageresearch.com/labs/api)
 
@@ -23,6 +23,14 @@ Tokens, names and messages are dropped while the recording is read. They reach n
 To let your agent do it, connect Claude Code, Claude Desktop, Cursor and Codex once, with `npx clonelab-agents setup`. Then ask, in your own words:
 
 > Use CloneLab to study ~/Downloads/product.har, and give me a typed client and a backend for my tests.
+
+You can also add it from the agent itself:
+
+| In | Do this |
+| --- | --- |
+| Claude Code | `/plugin install clonelab --marketplace HediBannour/clonelab` |
+| Codex | `codex plugin marketplace add HediBannour/clonelab`, then `codex plugin add clonelab@clonelab` |
+| Cursor, VS Code | [<img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add to Cursor" height="28">](https://cursor.com/install-mcp?name=clonelab&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNsb25lbGFiLWFnZW50cyIsIm1jcCJdfQ%3D%3D) [<img src="https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white" alt="Install in VS Code" height="28">](https://vscode.dev/redirect/mcp/install?name=clonelab&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22clonelab-agents%22%2C%22mcp%22%5D%7D) |
 
 ## Not only APIs
 
@@ -177,7 +185,9 @@ command = "npx"
 args = ["-y", "clonelab-agents", "mcp"]
 ```
 
-On Windows the command is `cmd` and the arguments start with `/c npx`. Chat websites cannot start a program on your computer, so ChatGPT in a browser cannot use CloneLab. ChatGPT for desktop reads the Codex settings.
+[`plugins/clonelab`](plugins/clonelab) holds the plugin for Claude Code and Codex: the same server, and a skill that tells the agent how to use it.
+
+On Windows the command is `cmd` and the arguments start with `/c npx`. `setup` writes that by itself. Chat websites cannot start a program on your computer, so ChatGPT in a browser cannot use CloneLab. ChatGPT for desktop reads the Codex settings.
 
 Tools: `clonelab_analyze_url`, `clonelab_analyze_image`, `clonelab_analyze_video`, `clonelab_analyze_file`, `clonelab_evidence`, `clonelab_verify`, `clonelab_blueprint`, `clonelab_match`, `clonelab_generate_code`, `clonelab_list_local`, `clonelab_doctor`, `clonelab_publish`.
 
@@ -218,6 +228,7 @@ To try the command line from the source: `pnpm --filter clonelab-agents build`, 
 | `packages/core/kits` | The small programs that studies are made of: backend, harness, game, sounds, design system |
 | `packages/cli` | The `clonelab` command, published on npm as `clonelab-agents` |
 | `packages/mcp` | The local MCP server, included in the command |
+| `plugins/clonelab` | The plugin for Claude Code and Codex: the server, and a skill |
 | `packages/cloudflare-api` | Optional gallery: a Worker and a D1 database |
 | `apps/dashboard` | The website, a folder of static files |
 
