@@ -1,0 +1,20 @@
+name: It read something wrong, or could not read it
+description: An interface, an API, an agent, a game, a sound or a design system.
+labels: [study]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What did you show?
+      options: [An interface, An API, An agent, A platform game, Sounds, A design system, Something else]
+    validations: { required: true }
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What does CloneLab say, and what is true?
+      description: The sentence of `evidence.md` or `report.md`, and how you know. Please do not attach the recording itself, it can hold your session and your data.
+    validations: { required: true }
+  - type: input
+    id: example
+    attributes:
+      label: A public address, or an invented example, that shows it

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A question, or something you made with it
+    url: https://github.com/HediBannour/clonelab/discussions
+    about: The Discussions are open.
+  - name: A security problem
+    url: https://github.com/HediBannour/clonelab/security/advisories/new
+    about: Please do not open a public issue for it. This message stays private.
