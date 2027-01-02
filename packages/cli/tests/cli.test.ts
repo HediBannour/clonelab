@@ -183,4 +183,37 @@ describe("command line", () => {
     expect(JSON.stringify(result.content)).toContain(".clonelab");
     await client.close();
   });
+
+  it("explains a refused specification in one sentence with and without --json", async () => {
+    const harPath = join(dir, "work", "bad-status.har");
+    await writeFile(
+      harPath,
+      JSON.stringify({
+        log: {
+          version: "1.2",
+          entries: [
+            {
+              startedDateTime: "2026-01-01T00:00:00.000Z",
+              time: 10,
+              request: { method: "GET", url: "https://api.example.test/items", httpVersion: "HTTP/1.1", headers: [], queryString: [], cookies: [] },
+              response: { status: 99, statusText: "Bad", httpVersion: "HTTP/1.1", headers: [], cookies: [], content: { size: 0, mimeType: "application/json", text: "{}" } },
+            },
+          ],
+        },
+      }),
+    );
+    const [plain, machine] = await Promise.all([
+      clonelab(["analyze", harPath, "--as", "api"]),
+      json(["analyze", harPath, "--as", "api"]),
+    ]);
+    expect(plain.code).toBe(1);
+    expect(plain.err).toMatch(/CloneLab could not describe what it read/);
+    expect(plain.err).toContain("operations.0.answers.0.status");
+    expect(plain.err).toContain("template=study.yml");
+    expect(plain.err).not.toContain('"too_small"');
+    expect(machine.code).toBe(1);
+    expect(machine.value.error?.message).toMatch(/CloneLab could not describe what it read/);
+    expect(machine.value.error?.message).toContain("operations.0.answers.0.status");
+    expect(machine.value.error?.hint).toContain("template=study.yml");
+  });
 });

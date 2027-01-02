@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ZodError } from "zod";
 import { resolve } from "node:path";
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import { closeBrowsers, CloneLabError } from "@clonelab/core/node";
@@ -191,6 +192,15 @@ async function main(): Promise<number> {
   try {
     return await run(first, rest, ui);
   } catch (error) {
+    if (error instanceof ZodError) {
+      const firstPath = error.issues[0]?.path.join(".") || "root";
+      const message = `CloneLab could not describe what it read (stopped at ${firstPath}).`;
+      const hint = "Report it using the form: https://github.com/HediBannour/clonelab/issues/new?template=study.yml";
+      if (ui.json) ui.result({ error: { message, hint } });
+      else process.stderr.write(`${message} ${hint}\n`);
+      if (process.env.CLONELAB_DEBUG) console.error(error);
+      return 1;
+    }
     const known = error instanceof CloneLabError;
     const message = typed(error instanceof Error ? error.message : String(error));
     const hint = known ? error.hint && typed(error.hint) : "This looks like a bug in CloneLab. Set CLONELAB_DEBUG=1 to see the details.";
