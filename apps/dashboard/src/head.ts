@@ -17,7 +17,7 @@ function about(page: Page): { title: string; description: string; index: boolean
   const example = page.kind === "example" ? findExample(page.slug) : undefined;
   if (example) return { title: `${example.title}: clean-room CSS, React, Vue and Svelte code | CloneLab`, description: `${example.summary} See how it moves, why, shape its curve, and copy the MIT code in eight formats.`, index: true };
   const lab = page.kind === "lab" ? findLab(page.id) : undefined;
-  if (lab) return { title: `${lab.title}: ${lab.heading.replace(/^./, (one) => one.toLowerCase())} | CloneLab`, description: `${lab.summary.split(". ").slice(0, 2).join(". ").replace(/\.$/, "").slice(0, 210)}.`, index: true };
+  if (lab) return { title: `${lab.search ?? `${lab.title}: ${lab.heading.replace(/^./, (one) => one.toLowerCase())}`} | CloneLab`, description: `${lab.summary.split(". ").slice(0, 2).join(". ").replace(/\.$/, "").slice(0, 210)}.`, index: true };
   if (page.kind === "home") return { title: "CloneLab: rebuild any software from the outside, in clean MIT code", description: DESCRIPTION, index: true };
   if (page.kind === "community") return { title: "Community | CloneLab", description: "Analyses shared by people who use CloneLab. Measurements and settings, never code or addresses.", index: site.apiBaseUrl !== "" };
   return { title: "Page not found | CloneLab", description: DESCRIPTION, index: false };
@@ -84,7 +84,7 @@ CloneLab runs locally. It works with Claude Code, Claude Desktop, Cursor and Cod
 
 ## Kinds of software
 
-${LABS.map(({ id, title, summary }) => `- [${title}](${site.siteUrl}/labs/${id}.md): ${summary}`).join("\n")}
+${LABS.map(({ id, title, search, summary }) => `- [${search ? `${title}, ${search}` : title}](${site.siteUrl}/labs/${id}.md): ${summary}`).join("\n")}
 
 ## Formats and licences, for interfaces
 

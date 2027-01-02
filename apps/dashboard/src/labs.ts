@@ -8,6 +8,8 @@ export interface LabText {
   /** What it was made from, in a few words, under its name. */
   from: string;
   heading: string;
+  /** What someone who does not know CloneLab would type in a search engine: the title of the page there. */
+  search?: string;
   /** One sentence: what goes in, and what comes out. */
   summary: string;
   /** How somebody gets the thing to show. */
@@ -23,6 +25,7 @@ export const LABS: readonly LabText[] = [
   {
     id: "agent", title: "Agent", from: "from one conversation",
     heading: "From one conversation to an agent harness you own",
+    search: "AI agent harness in TypeScript, from one conversation",
     summary: "Show a conversation with an agent, with its tool calls. You get the loop around the model: tools with typed inputs, approvals, limits, retries, summaries, saved runs, an API with live events, and a console.",
     how: ["Save a conversation of an agent as JSON or JSONL. Claude Code keeps its own in a folder of your home. A list of tools from an MCP server works too.", "Run the command on that file.", "Open demo.html. A script plays the model, so it runs without a key and costs nothing."],
     command: "clonelab analyze conversation.jsonl",
@@ -32,6 +35,7 @@ export const LABS: readonly LabText[] = [
   {
     id: "api", title: "API", from: "from a recording of the network",
     heading: "From a recording of the network to a backend that answers",
+    search: "HAR to OpenAPI, typed client and mock server",
     summary: "Show what a browser recorded while you used a product. You get the routes, the types, the sign-in, the pages, the long jobs and the live streams, as a typed client, an OpenAPI file and a backend that runs.",
     how: ["Open the Network tab of your browser, use the product for a minute, then save everything as a HAR file.", "Run the command on that file. It is read on your computer, and keys, names and messages are left out.", "Open explorer.html, or start the backend: node server.ts."],
     command: "clonelab analyze product.har",
@@ -50,6 +54,7 @@ export const LABS: readonly LabText[] = [
   {
     id: "sound", title: "Sound", from: "from a recording",
     heading: "From a recording to sounds made of code",
+    search: "Interface sounds to Web Audio code, from a recording",
     summary: "Show a recording of the sounds of an interface. Each one is taken apart into notes, slides and noise, then written again for Web Audio: no audio file to load, and every sound can be tuned.",
     how: ["Record the sounds one after the other, with a short silence between them, as WAV, MP3 or a video.", "Run the command on that file.", "Open sounds.html to play and tune them, or call the player from your own buttons."],
     command: "clonelab analyze clicks.wav --as sound",
@@ -59,6 +64,7 @@ export const LABS: readonly LabText[] = [
   {
     id: "system", title: "Design system", from: "from a stylesheet",
     heading: "From a stylesheet to a design system you can read",
+    search: "CSS to design tokens and a design system for Tailwind",
     summary: "Show a stylesheet, or any page that you analysed. You get one seed of twenty values, and everything that follows from it: two themes, readable colours, type, spacing, sixteen components, and tokens for Tailwind, React Native and design tools.",
     how: ["Save a stylesheet, or analyse a page first and use its id.", "Run the command. The page tells more than the stylesheet, because it shows how much each colour is used.", "Change a value in seed.ts, run node build.ts, and every file follows."],
     command: "clonelab analyze https://example.com --as system",
